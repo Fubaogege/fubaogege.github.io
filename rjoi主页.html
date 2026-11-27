@@ -1321,12 +1321,11 @@ a{color:inherit;text-decoration:none}
 </div>
 
 <script>
-// 初始化页（连续点击达到 5 次进入，只有管理员知道）
+// 初始化页（隐藏入口：0.1 秒内连击 2 下进入）
 var intro = document.getElementById('intro');
 var introInner = document.getElementById('introInner');
-var introClicks = 0;
-var introTimer = null;
-var NEED_CLICKS = 5;
+var lastClick = 0;
+var DOUBLE_MS = 100;
 function enterMain(){
     if(!intro) return;
     intro.classList.add('gone');
@@ -1334,13 +1333,12 @@ function enterMain(){
 }
 if(introInner){
     introInner.addEventListener('click', function(){
-        introClicks++;
-        clearTimeout(introTimer);
-        if(introClicks >= NEED_CLICKS){
-            introClicks = 0;
+        var now = Date.now();
+        if(now - lastClick <= DOUBLE_MS){
+            lastClick = 0;
             enterMain();
         }else{
-            introTimer = setTimeout(function(){ introClicks = 0; }, 800);
+            lastClick = now;
         }
     });
 }var sb = document.getElementById('sidebar');
