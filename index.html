@@ -1,4 +1,4 @@
-﻿
+
 
                     
 
@@ -447,6 +447,23 @@ a{color:inherit;text-decoration:none}
 .ccontest-head{padding:0}
 #page-newcontest .cc-head-top{padding:12px 18px}
 .cc-head-top{display:flex;align-items:flex-start;justify-content:space-between;padding:14px 18px 10px}
+
+
+.cc-main{position:relative}
+/* 题目页：描述紧贴顶部 */
+#page-problem{padding-top:0;gap:8px;margin-top:-24px}
+#page-problem .cc-main{position:relative;padding-top:0;overflow:visible;padding-left:18.78px}
+#page-problem .cc-body{overflow:visible}
+#page-problem .cc-desc-body{padding:24px 20px 14px !important}
+#page-problem .cc-desc-body > :first-child{margin-top:0}
+#page-problem .pp-bar{position:absolute;top:8px;right:14px}
+
+.pp-bar{display:flex;justify-content:flex-end;padding:0;margin:0;position:absolute;top:12px;right:16px}
+.cc-main .cc-desc-body{padding-top:36px}
+.pp-edit{font-size:13.5px;color:#2e6fdb;text-decoration:none;white-space:nowrap}
+.pp-edit:hover{text-decoration:underline}
+
+
 .cc-title{font-size:19px;font-weight:600;color:#16233a;line-height:1.5}
 
 .cc-stats{display:flex;align-items:flex-start;gap:26px;flex:none}
@@ -673,6 +690,150 @@ input.reg-err{border-color:#e04b4b!important;background:#fff5f5!important}
 .reg-code-btn:disabled{
     border-color:#dbe2ec;color:#98a2b3;cursor:not-allowed;background:#f7f9fc;
 }
+
+
+/* ===== 添加题目表单 ===== */
+.np-foldwrap{margin-bottom:8px}
+.np-foldhead{
+    display:inline-block;font-size:13px;color:#2e6fdb;
+    text-decoration:none;margin-bottom:10px;
+}
+.np-foldhead:hover{text-decoration:underline}
+.np-foldbody{display:block}
+.np-foldbody.collapsed{display:none}
+
+/* 标签选择面板 */
+.np-tagsel{
+    display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+    min-height:36px;padding:7px 10px;margin-bottom:8px;
+    border:1px solid #eef1f6;border-radius:8px;background:#fafbfd;
+}
+.np-tagsel .tagx{font-size:14px!important;padding:2px 10px!important;line-height:1.7!important;border-radius:5px!important}
+.np-tagsel .np-empty{font-size:12.5px;color:#98a2b3}
+.np-tagpanel{
+    padding:0;background:#fff;max-height:340px;overflow:auto;
+}
+.np-tagtabs{
+    display:flex;gap:4px;align-items:center;
+    border-bottom:1px solid #eef1f6;margin-bottom:14px;
+}
+.np-tagtab{
+    padding:8px 16px;font-size:14px;color:#4a5568;
+    text-decoration:none;border-bottom:2px solid transparent;
+    margin-bottom:-1px;transition:.15s;line-height:1.6;
+}
+.np-tagtab:hover{color:#2e6fdb}
+.np-tagtab.active{color:#2e6fdb;border-bottom-color:#2e6fdb;font-weight:600}
+.np-tagsearch{
+    margin-left:auto;width:240px;height:30px;padding:0 12px;
+    border:1px solid #dbe2ec;border-radius:6px;
+    font-size:13px;font-family:inherit;color:#22272e;outline:none;
+}
+.np-tagsearch:focus{border-color:#2e6fdb}
+.np-tagbody{padding:0 2px}
+.np-taggroup{margin-bottom:14px}
+.np-taggroup:last-child{margin-bottom:0}
+.np-taggname{font-size:13px;color:#5b6573;margin-bottom:8px;font-weight:500}
+.np-tagitems{display:flex;flex-wrap:wrap;gap:8px}
+.np-tagitem{
+    display:inline-block;padding:3px 12px;border-radius:6px;
+    font-size:13px;color:#4a5568;text-decoration:none;
+    border:1px solid #e6ebf2;background:#fff;transition:.15s;line-height:1.6;
+}
+.np-tagitem:hover{border-color:#2e6fdb}
+.np-tagitem.on{border-color:transparent;font-weight:600}
+.np-tagitem.on.tk-title{background:#e6f4ea;color:#1a7f43}
+.np-tagitem.on.tk-time{background:#fdf0e2;color:#c9700a}
+.np-tagitem.on.tk-algo{background:#e3f6f8;color:#0e9bb8}
+.np-addtag{
+    display:inline-block;font-size:13px;color:#2e6fdb;
+    text-decoration:none;margin-bottom:8px;
+}
+.np-addtag:hover{text-decoration:underline}
+
+/* 标签大框 */
+.np-fold{font-size:12px;color:#2e6fdb;margin-left:8px;text-decoration:none;font-weight:400}
+.np-fold:hover{text-decoration:underline}
+.np-tagbox{
+    display:flex;flex-wrap:wrap;gap:6px;
+    border:1px solid #eef1f6;border-radius:8px;
+    padding:10px 12px;background:#fafbfd;
+    margin-top:8px;
+}
+.np-tagbox.folded{display:none}
+
+/* 描述：左编辑右预览 */
+.np-desc{margin-top:6px}
+.np-desc-bar{
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:13px;color:#5b6573;margin-bottom:6px;
+}
+.np-expand{font-size:12.5px;color:#2e6fdb;text-decoration:none}
+.np-expand:hover{text-decoration:underline}
+.np-split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.np-editor{
+    width:100%;min-height:320px;padding:12px 14px;
+    border:1px solid #dbe2ec;border-radius:8px;
+    font-size:14px;font-family:ui-monospace,Consolas,monospace;
+    color:#22272e;resize:vertical;outline:none;transition:.15s;line-height:1.7;
+}
+.np-editor:focus{border-color:#2e6fdb;box-shadow:0 0 0 3px rgba(46,111,219,.1)}
+.np-preview{
+    min-height:320px;padding:12px 16px;
+    border:1px solid #eef1f6;border-radius:8px;
+    background:#fafbfd;font-size:14px;color:#22272e;
+    overflow:auto;line-height:1.75;
+}
+.np-preview h1{font-size:20px;margin:14px 0 8px}
+.np-preview h2{font-size:17px;margin:12px 0 6px}
+.np-preview h3{font-size:15px;margin:10px 0 6px}
+.np-preview p{margin:6px 0}
+.np-preview ul,.np-preview ol{margin:6px 0 6px 20px}
+.np-preview code{background:#eef2f7;padding:1px 5px;border-radius:3px;font-size:13px}
+.np-preview pre{background:#f4f6fa;padding:10px;border-radius:6px;overflow:auto}
+
+/* 全屏编辑 */
+.np-desc.fullscreen{
+    position:fixed;inset:0;z-index:9999;
+    background:#fff;padding:20px 26px;
+    display:flex;flex-direction:column;
+    margin:0;
+}
+.np-desc.fullscreen .np-split{flex:1;min-height:0}
+.np-desc.fullscreen .np-editor,
+.np-desc.fullscreen .np-preview{min-height:0;height:100%}
+
+.np-tip{font-size:12px;min-height:16px;line-height:16px;margin-top:2px;display:block}
+.np-tip.err{color:#e04b4b}
+.np-tip.ok{color:#1a7f43}
+.np-block{margin-bottom:14px}
+.np-blabel{display:block;font-size:13px;color:#5b6573;margin-bottom:6px}
+.np-pills{
+    display:flex;flex-wrap:wrap;gap:5px;
+    border:1px solid #eef1f6;border-radius:8px;
+    padding:8px 10px;background:#fafbfd;
+}
+.np-pill{
+    padding:2px 10px;border-radius:4px;font-size:13px;
+    color:#4a5568;text-decoration:none;transition:.15s;line-height:1.7;
+}
+.np-pill:hover{background:#f2f6fd}
+.np-pill.active{background:#e8eef8}
+.np-pill.d0p{color:#bfbfbf;font-weight:700}
+.np-pill.d0p.active{background:#f0f0f0}
+.np-tagin{
+    width:100%;padding:8px 12px;border:1px solid #dbe2ec;border-radius:6px;
+    font-size:14px;font-family:inherit;color:#22272e;outline:none;transition:.15s;
+}
+.np-tagin:focus{border-color:#2e6fdb;box-shadow:0 0 0 3px rgba(46,111,219,.1)}
+.np-tagpool{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.np-tagchip{
+    display:inline-block;padding:1px 8px;border-radius:4px;
+    font-size:12.5px;cursor:pointer;transition:.15s;line-height:1.6;
+    border:1px solid transparent;
+}
+.np-tagchip:hover{border-color:#2e6fdb}
+.np-tagchip.picked{opacity:.4}
 
 /* 添加比赛表单 */
 .nc-card{padding:12px 22px 16px;overflow:hidden}
@@ -978,6 +1139,7 @@ input.reg-err{border-color:#e04b4b!important;background:#fff5f5!important}
                         <span class="pf-empty">暂未选择筛选条件。</span>
                     </div>
                     <div class="pf-actions">
+                        <a href="/problem/new" class="cf-add" id="npAdd" data-page="newproblem" style="display:none">添加题目</a>
                         <a href="#" class="pf-clear" id="pfClear">清除筛选</a>
                         <button class="cf-btn" id="pfBtn">搜索</button>
                     </div>
@@ -1278,6 +1440,112 @@ input.reg-err{border-color:#e04b4b!important;background:#fff5f5!important}
                         <a href="#" class="login-link" data-page="login">已有账号？去登录</a>
                         <a href="#" class="login-link">用户协议</a>
                     </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="page" id="page-problem">
+
+            <section class="card ccontest-head">
+                <div class="cc-head-top">
+                    <h2 class="cc-title" id="ppTitle">题目</h2>
+                    <div class="cc-stats">
+                        <div class="cc-count"><span>时间限制</span><b>1s</b></div>
+                        <div class="cc-count"><span>内存限制</span><b>256MB</b></div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="cc-body">
+                <div class="card cc-main">
+                    <div class="pp-bar">
+                        <a href="#" class="pp-edit" id="ppEdit" style="display:none">编辑题目</a>
+                    </div>
+                    <div class="cc-desc-body" id="ppDesc"><p>（暂无描述）</p></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="page" id="page-newproblem">
+
+            <section class="card ccontest-head">
+                <div class="cc-head-top">
+                    <h2 class="cc-title">添加题目</h2>
+                </div>
+            </section>
+
+            <div class="card nc-card">
+                <div class="nc-grid">
+                    <div class="nc-field">
+                        <label>题目编号 <i>*</i></label>
+                        <input type="text" id="npPid" placeholder="如 P18112 或 RJ-RM1E">
+                        <span class="np-tip" id="npPidTip"></span>
+                    </div>
+                    <div class="nc-field">
+                        <label>题目名称 <i>*</i></label>
+                        <input type="text" id="npTitle" placeholder="如 『RJ27-S』新的题目/new">
+                        <span class="np-tip" id="npTitleTip"></span>
+                    </div>
+                </div>
+
+                <div class="np-foldwrap">
+                    <a href="#" class="np-foldhead" id="npInfoFold">题目信息 ▾</a>
+                    <div class="np-foldbody" id="npInfoBody">
+                <div class="np-block">
+                    <label class="np-blabel">所属题库</label>
+                    <div class="np-pills" id="npBankRow">
+                        <a href="#" class="np-pill active" data-npbank="theme">主题库</a>
+                        <a href="#" class="np-pill" data-npbank="rjoi">RJOI</a>
+                    </div>
+                    <input type="hidden" id="npBank" value="theme">
+                </div>
+
+                <div class="np-block">
+                    <label class="np-blabel">难度</label>
+                    <div class="np-pills" id="npDiffRow">
+                        <a href="#" class="np-pill d0p" data-npdiff="暂无评定" data-cls="d0" data-rate="0">暂无评定</a>
+                        <a href="#" class="np-pill active" data-npdiff="入门" data-cls="d1" data-rate="85"><span class="d1">入门</span></a>
+                        <a href="#" class="np-pill" data-npdiff="普及-" data-cls="d2" data-rate="70"><span class="d2">普及−</span></a>
+                        <a href="#" class="np-pill" data-npdiff="普及" data-cls="d3" data-rate="55"><span class="d3">普及</span></a>
+                        <a href="#" class="np-pill" data-npdiff="普及+/提高-" data-cls="d4" data-rate="42"><span class="d4">普及+/提高−</span></a>
+                        <a href="#" class="np-pill" data-npdiff="提高" data-cls="d5" data-rate="30"><span class="d5">提高</span></a>
+                        <a href="#" class="np-pill" data-npdiff="提高+/省选-" data-cls="d6" data-rate="22"><span class="d6">提高+/省选−</span></a>
+                        <a href="#" class="np-pill" data-npdiff="省选/NOI-" data-cls="d7" data-rate="14"><span class="d7">省选/NOI−</span></a>
+                        <a href="#" class="np-pill" data-npdiff="NOI/NOI+/CTS" data-cls="d8" data-rate="8"><span class="d8">NOI/NOI+/CTS</span></a>
+                    </div>
+                    <input type="hidden" id="npDiff" value="入门">
+                    <input type="hidden" id="npDiffCls" value="d1">
+                    <input type="hidden" id="npRate" value="85">
+                </div>
+
+                <div class="np-block">
+                    <label class="np-blabel">
+                        标签
+                    </label>
+                    <input type="hidden" id="npTags" value="">
+                    <div class="np-tagsel" id="npTagSel"></div>
+                    <a href="#" class="np-addtag" id="npAddTag">+ 添加标签</a>
+                    <div class="np-tagpanel" id="npTagPanel" style="display:none"></div>
+                    <span class="np-tip" id="npTagTip"></span>
+                </div>
+                    </div>
+                </div>
+
+                <div class="np-desc" id="npDescWrap">
+                    <div class="np-desc-bar">
+                        <span>题目描述</span>
+                        <a href="#" class="np-expand" id="npExpand">全屏编辑</a>
+                    </div>
+                    <div class="np-split">
+                        <textarea id="npDesc" class="np-editor" placeholder="支持 Markdown 和 LaTeX，右侧实时预览"></textarea>
+                        <div class="np-preview" id="npPreview"></div>
+                    </div>
+                </div>
+                <div class="nc-foot">
+                    <button class="btn-cancel" data-page="problems">取消</button>
+                    <button class="cf-btn" id="npSubmit">添加题目</button>
                 </div>
             </div>
         </div>
@@ -1931,7 +2199,9 @@ var PAGE_PATHS = {
     'contests': '/contests',
     'newcontest': '/contests/new',
     'login': '/login',
-    'register': '/register'
+    'register': '/register',
+    'newproblem': '/problem/new',
+    'problem': '/problem'
 };
 
 document.querySelectorAll('[data-page]').forEach(function(el){
@@ -2968,7 +3238,9 @@ var ROUTES = {
     '/contests/list': 'page-contests',
     '/contests/new': 'page-newcontest',
     '/login': 'page-login',
-    '/register': 'page-register'
+    '/register': 'page-register',
+    '/problem/new': 'page-newproblem',
+    '/problem': 'page-problem'
 };
 
 // 比赛详情页的 Tab 后缀 → 面板 id 前缀
@@ -2983,6 +3255,36 @@ var TAB_ALIAS = {
 function pathToPage(path){
     path = (path || '/').replace(/\/+$/, '') || '/';
     if(ROUTES[path]) return ROUTES[path];
+
+    // /problem/P18108/edit
+    var pe = path.match(/^\/problem\/([A-Za-z0-9\-_.]+)\/edit$/);
+    if(pe){
+        if(typeof isAdmin === 'function' && !isAdmin()){
+            alert('没有权限访问');
+            return 'page-problems';
+        }
+        window.__pendingEdit = decodeURIComponent(pe[1]);
+        return 'page-newproblem';
+    }
+
+    // /problem/P18108
+    var pm = path.match(/^\/problem\/([A-Za-z0-9\-_.]+)$/);
+    if(pm){
+        if(typeof isAdmin === 'function' && !isAdmin()){
+            alert('没有权限访问');
+            return 'page-problems';
+        }
+        window.__pendingProblem = decodeURIComponent(pm[1]);
+        return 'page-problem';
+    }
+    // /problem/new
+    if(path === '/problem/new'){
+        if(typeof isAdmin === 'function' && !isAdmin()){
+            alert('没有权限访问');
+            return 'page-problems';
+        }
+        return 'page-newproblem';
+    }
 
     // /contests/1
     var m = path.match(/^\/contests\/(\d+)$/);
@@ -3010,14 +3312,39 @@ function applyRoute(push){
     // file:// 协议下用 ?home / ?contests 这类查询参数
     if(location.protocol === 'file:'){
         var q = location.search.replace('?', '');
-        var map = {home:'page-home', problems:'page-problems', contests:'page-contests',
-                   newcontest:'page-newcontest', login:'page-login'};
-        if(q && map[q]) { pageId = map[q]; }
-        else if(q && q.indexOf('contest-') === 0){ pageId = 'page-' + q; }
-        else { pageId = pathToPage(location.pathname); }
+        // ?edit-P18108
+        if(q.indexOf('edit-') === 0){
+            window.__pendingEdit = decodeURIComponent(q.replace('edit-', ''));
+            pageId = 'page-newproblem';
+        }
+        // ?problem=P18108
+        else if(q.indexOf('problem=') === 0){
+            var pidVal = decodeURIComponent(q.replace('problem=', ''));
+            window.__pendingProblem = pidVal;
+            pageId = 'page-problem';
+        }
+        else if(q.indexOf('newproblem') === 0){
+            pageId = 'page-newproblem';
+        }
+        else {
+            var map = {home:'page-home', problems:'page-problems', contests:'page-contests',
+                       newcontest:'page-newcontest', login:'page-login', register:'page-register',
+                       newproblem:'page-newproblem', problem:'page-problem'};
+            if(q && map[q]) { pageId = map[q]; }
+            else if(q && q.indexOf('contest-') === 0){ pageId = 'page-' + q; }
+            else { pageId = pathToPage(location.pathname); }
+        }
     }else{
         pageId = pathToPage(location.pathname);
     }
+    // 权限检查（必须在激活页面之前）
+    if((pageId === 'page-problem' || pageId === 'page-newproblem') && typeof isAdmin === 'function' && !isAdmin()){
+        alert('没有权限访问');
+        pageId = 'page-problems';
+        window.__pendingProblem = null;
+        window.__pendingEdit = null;
+    }
+
     document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
     var target = document.getElementById(pageId);
     if(target) target.classList.add('active');
@@ -3025,14 +3352,112 @@ function applyRoute(push){
     // 侧栏高亮
     document.querySelectorAll('.sidebar a').forEach(function(a){ a.classList.remove('active'); });
     var key = 'home';
-    if(pageId === 'page-problems') key = 'problems';
+    if(pageId === 'page-problems' || pageId === 'page-problem' || pageId === 'page-newproblem') key = 'problems';
     else if(pageId === 'page-contests' || pageId.indexOf('page-contest-') === 0) key = 'contests';
     else if(pageId === 'page-newcontest') key = 'contests';
     var side = document.querySelector('.sidebar a[data-page="' + key + '"]');
     if(side) side.classList.add('active');
 
+    // 编辑题目：从 URL 恢复编辑状态
+    if(pageId === 'page-newproblem' && window.__pendingEdit){
+        var epid = window.__pendingEdit;
+        window.__pendingEdit = null;
+        setTimeout(function(){
+            var row = null;
+            document.querySelectorAll('#pTableBody .pt-row').forEach(function(r){
+                var p = r.querySelector('.pt-c.pid');
+                if(p && p.textContent.trim() === epid) row = r;
+            });
+            if(!row) return;
+            window.editingPid = epid;
+            var pidIn = document.getElementById('npPid');
+            var titleIn = document.getElementById('npTitle');
+            var nm = row.querySelector('.pt-c.name');
+            if(pidIn) pidIn.value = epid;
+            if(titleIn) titleIn.value = nm ? nm.textContent.trim() : '';
+            var descEl3 = document.getElementById('npDesc');
+            if(descEl3) descEl3.value = row.dataset.desc || '';
+            if(window.npRenderPreview) setTimeout(window.npRenderPreview, 30);
+
+            var h = document.querySelector('#page-newproblem .cc-title');
+            if(h) h.textContent = '编辑题目';
+            var sub = document.getElementById('npSubmit');
+            if(sub) sub.textContent = '保存修改';
+
+            // 题库
+            var bk = row.dataset.bank || 'theme';
+            var bkRow = document.getElementById('npBankRow');
+            if(bkRow){
+                bkRow.querySelectorAll('.np-pill').forEach(function(a){
+                    a.classList.toggle('active', a.getAttribute('data-npbank') === bk);
+                });
+            }
+            var bkHid = document.getElementById('npBank');
+            if(bkHid) bkHid.value = bk;
+
+            // 难度
+            var dfEl = row.querySelector('.pt-c.diff span');
+            var dfText = dfEl ? dfEl.textContent.trim() : '暂无评定';
+            var dfRow = document.getElementById('npDiffRow');
+            if(dfRow){
+                dfRow.querySelectorAll('.np-pill').forEach(function(a){
+                    var on = a.getAttribute('data-npdiff') === dfText;
+                    a.classList.toggle('active', on);
+                    if(on){
+                        var rh = document.getElementById('npRate');
+                        if(rh) rh.value = a.getAttribute('data-rate');
+                        var dc = document.getElementById('npDiffCls');
+                        if(dc) dc.value = a.getAttribute('data-cls');
+                    }
+                });
+            }
+            var dfHid = document.getElementById('npDiff');
+            if(dfHid) dfHid.value = dfText;
+
+            // 标签
+            var tgs = [];
+            row.querySelectorAll('.pt-c.tags .tagx').forEach(function(el){
+                tgs.push(el.textContent.trim());
+            });
+            if(window.npSetTags) window.npSetTags(tgs);
+        }, 80);
+    }
+
+    // 题目详情页：从 URL 恢复内容
+    if(pageId === 'page-problem' && window.__pendingProblem){
+        var pidv = window.__pendingProblem;
+        var rowEl = null;
+        document.querySelectorAll('.pt-row').forEach(function(r){
+            var p = r.querySelector('.pt-c.pid');
+            if(p && p.textContent.trim() === pidv) rowEl = r;
+        });
+        if(rowEl){
+            var nm = rowEl.querySelector('.pt-c.name');
+            var df = rowEl.querySelector('.pt-c.diff');
+            var tg = rowEl.querySelector('.pt-c.tags');
+            var ttl = document.getElementById('ppTitle');
+            if(ttl) ttl.textContent = pidv + ' ' + (nm ? nm.textContent.trim() : '');
+            var de = document.getElementById('ppDesc');
+            if(de){
+                var tgList = [];
+                rowEl.querySelectorAll('.pt-c.tags .tagx').forEach(function(el){
+                    tgList.push(el.textContent.trim());
+                });
+                var dsc = rowEl.dataset.desc || '';
+                var dscHtml = dsc
+                    ? ((typeof mdToHtml === 'function') ? mdToHtml(dsc) : '<p>' + dsc + '</p>')
+                    : '<p>这道题的详细描述还在编写中……</p>';
+                de.innerHTML =
+
+                    dscHtml;
+            }
+            document.title = pidv + ' ' + (nm ? nm.textContent.trim() : '') + ' · RJOI';
+        }
+        window.__pendingProblem = null;
+    }
+
     // 标题
-    if(window.setTitleForPage) window.setTitleForPage(pageId);
+    if(window.setTitleForPage && pageId !== 'page-problem') window.setTitleForPage(pageId);
 
     if(push !== false){ /* 已通过链接导航，无需 push */ }
     window.scrollTo({top:0,behavior:'auto'});
@@ -3121,7 +3546,9 @@ var PAGE_TITLES = {
     contests: '比赛',
     newcontest: '修改比赛',
     login: '登录',
-    register: '注册'
+    register: '注册',
+    newproblem: '添加题目',
+    problem: '题目'
 };
 
 function setTitleForPage(pageId){
@@ -3216,12 +3643,62 @@ document.addEventListener('click', function(e){
     var a = t.closest('.pt-c.name a');
     if(!a) return;
     e.preventDefault();
-    var user = localStorage.getItem('rjoi_user');
-    if(!user){
-        alert('请先登录');
+    if(typeof isAdmin === 'function' && !isAdmin()){
+        alert('没有权限访问');
         return;
     }
-    alert('打开题目：' + (row.getAttribute('data-title') || ''));
+    // 打开题目详情页
+    var pidEl   = row.querySelector('.pt-c.pid');
+    var nameEl  = row.querySelector('.pt-c.name');
+    var tagsEl  = row.querySelector('.pt-c.tags');
+    var diffEl  = row.querySelector('.pt-c.diff');
+
+    var pid   = pidEl  ? pidEl.textContent.trim()  : '';
+    var name  = nameEl ? nameEl.textContent.trim() : '';
+    var tags  = tagsEl ? tagsEl.textContent.trim() : '';
+    var diff  = diffEl ? diffEl.textContent.trim() : '';
+
+    // 标题
+    var tEl = document.getElementById('ppTitle');
+    if(tEl) tEl.textContent = pid + ' ' + name;
+
+    // 描述：题目信息 + 真实描述
+    var descEl = document.getElementById('ppDesc');
+    if(descEl){
+        var tgAry = [];
+        row.querySelectorAll('.pt-c.tags .tagx').forEach(function(el){
+            tgAry.push(el.textContent.trim());
+        });
+        var dsc2 = row.dataset.desc || '';
+        var dscHtml2 = dsc2
+            ? ((typeof mdToHtml === 'function') ? mdToHtml(dsc2) : '<p>' + dsc2 + '</p>')
+            : '<p>这道题的详细描述还在编写中……</p>';
+        descEl.innerHTML =
+            dscHtml2;
+    }
+    // 其他面板给默认内容
+
+    // 切页
+    document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+    var pp = document.getElementById('page-problem');
+    if(pp){
+        pp.classList.add('active');
+    }
+    document.querySelectorAll('.sidebar a').forEach(function(a){ a.classList.remove('active'); });
+    var side = document.querySelector('.sidebar a[data-page="problems"]');
+    if(side) side.classList.add('active');
+    document.title = (pid ? pid + ' ' : '') + name + ' · RJOI';
+
+    // 同步 URL
+    if(history.pushState && pid){
+        try{
+            var url = (location.protocol === 'file:')
+                ? (location.pathname + '?problem=' + encodeURIComponent(pid))
+                : ('/problem/' + encodeURIComponent(pid));
+            history.pushState({problem: pid}, '', url);
+        }catch(err){}
+    }
+    window.scrollTo({top:0, behavior:'smooth'});
 }, true);
 
 
@@ -3426,6 +3903,7 @@ document.addEventListener('click', function(e){
 
 // ===== 管理员 & 用户名着色 =====
 var ADMIN_NAME = 'AI_god';
+var editingPid = '';   // 编辑模式下的原题号
 
 function isAdmin(){
     try{
@@ -3481,6 +3959,7 @@ window.syncTopbar = syncTopbar;
 
 // ===== 全局登录状态刷新（登录/登出/注册后调用）=====
 function refreshLoginState(){
+    if(window.npRestore) npRestore();
     if(window.syncTopbar) syncTopbar();
     if(window.applyPermissions) applyPermissions();
     if(window.colorUsernames) colorUsernames();
@@ -3522,6 +4001,13 @@ function applyPermissions(){
     if(addBtn){
         addBtn.style.display = admin ? '' : 'none';
     }
+    // 添加题目按钮
+    var ppEdit = document.getElementById('ppEdit');
+    if(ppEdit){ ppEdit.style.display = admin ? '' : 'none'; }
+    var npAdd = document.getElementById('npAdd');
+    if(npAdd){
+        npAdd.style.display = admin ? '' : 'none';
+    }
 
     // 修改比赛链接
     document.querySelectorAll('.cc-edit').forEach(function(a){
@@ -3546,7 +4032,15 @@ document.addEventListener('click', function(e){
 }, true);
 
 // 初始 + 登录状态变化时应用
-document.addEventListener('DOMContentLoaded', function(){ setTimeout(function(){ if(window.restoreHiddenStates) restoreHiddenStates(); if(window.refreshLoginState) refreshLoginState(); }, 120); });
+document.addEventListener('DOMContentLoaded', function(){
+    setTimeout(function(){
+        if(window.npRestore) npRestore();
+        if(window.restoreHiddenStates) restoreHiddenStates();
+        if(window.refreshLoginState) refreshLoginState();
+        // 数据恢复后重新渲染当前路由
+        if(window.applyRoute) applyRoute();
+    }, 150);
+});
 if(document.readyState !== 'loading'){ setTimeout(applyPermissions, 120); }
 
 
@@ -3596,6 +4090,654 @@ function restoreHiddenStates(){
 window.restoreHiddenStates = restoreHiddenStates;
 window.getHiddenList = getHiddenList;
 window.setHiddenState = setHiddenState;
+
+
+// ===== 添加题目 =====
+(function(){
+    var btn = document.getElementById('npSubmit');
+    if(!btn) return;
+
+    // 按题号排序题库表格
+    function sortProblems(){
+        var body = document.getElementById('pTableBody');
+        if(!body) return;
+        var rows = Array.prototype.slice.call(body.querySelectorAll('.pt-row'));
+        rows.sort(function(a, b){
+            var pa = a.querySelector('.pt-c.pid');
+            var pb = b.querySelector('.pt-c.pid');
+            var ta = pa ? pa.textContent.trim() : '';
+            var tb = pb ? pb.textContent.trim() : '';
+            return ta.localeCompare(tb, 'zh-CN', {numeric: true});
+        });
+        rows.forEach(function(r){ body.appendChild(r); });
+    }
+
+    btn.addEventListener('click', function(){
+        if(!isAdmin()){ alert('没有权限访问'); return; }
+
+        var pid    = (document.getElementById('npPid').value || '').trim();
+        var title  = (document.getElementById('npTitle').value || '').trim();
+        var bank   = document.getElementById('npBank').value || 'theme';
+        var diff   = (document.getElementById('npDiff').value || '').trim();
+        var diffCls= document.getElementById('npDiffCls').value || 'd1';
+        var rate   = document.getElementById('npRate').value || '0';
+        var tags   = (document.getElementById('npTags').value || '').trim();
+        var desc   = document.getElementById('npDesc').value || '';
+
+        // ---- 内联校验（不弹窗）----
+        var ok = true;
+
+        var pidTip = document.getElementById('npPidTip');
+        if(!pid){
+            if(pidTip){ pidTip.textContent = '题目编号不能为空'; pidTip.className = 'np-tip err'; }
+            ok = false;
+        }else{
+            var dup = false;
+            document.querySelectorAll('#pTableBody .pt-c.pid').forEach(function(el){
+                var cur = el.textContent.trim();
+                if(cur === pid && cur !== (window.editingPid || '')) dup = true;
+            });
+            if(dup){
+                if(pidTip){ pidTip.textContent = '题目编号“' + pid + '”已存在'; pidTip.className = 'np-tip err'; }
+                ok = false;
+            }else if(pidTip){ pidTip.textContent = ''; pidTip.className = 'np-tip'; }
+        }
+
+        var titleTip = document.getElementById('npTitleTip');
+        if(!title){
+            if(titleTip){ titleTip.textContent = '题目名称不能为空'; titleTip.className = 'np-tip err'; }
+            ok = false;
+        }else if(titleTip){ titleTip.textContent = ''; titleTip.className = 'np-tip'; }
+
+        // 标签（来自选择面板）
+        var tagList = tags ? tags.split(',').map(function(x){ return x.trim(); }).filter(Boolean) : [];
+
+        if(!ok) return;
+
+        // ---- 生成标签 HTML ----
+        var tagHtml = '';
+        tagList.forEach(function(t){
+            var cls = 'tagx-title';
+            if(/^\d{4}$/.test(t)) cls = 'tagx-time';
+            else if(/dp|dfs|bfs|树|图|数组|贪心|数学|模拟|排序|二分|分类|并查集|最短路/i.test(t)) cls = 'tagx-algo';
+            tagHtml += '<span class="tagx ' + cls + '">' + t + '</span>';
+        });
+
+        // ---- 生成行 ----
+        var row = document.createElement('div');
+        row.className = 'pt-row';
+        row.dataset.bank = bank;   // theme / rjoi
+        row.dataset.title = title;
+        row.dataset.diff = diff;
+        row.dataset.desc = desc || '';
+        row.innerHTML =
+            '<span class="pt-c st"></span>' +
+            '<span class="pt-c pid">' + pid + '</span>' +
+            '<span class="pt-c name"><a href="#">' + title + '</a></span>' +
+            '<span class="pt-c tags">' + tagHtml + '</span>' +
+            '<span class="pt-c diff"><span class="' + diffCls + '">' + (diff || '暂无评定') + '</span></span>' +
+            '<span class="pt-c rate"><span class="bar"><i style="width:' + rate + '%"></i></span></span>';
+
+        var body = document.getElementById('pTableBody');
+        var edited = window.editingPid || '';
+        var target = null;
+        if(edited){
+            document.querySelectorAll('#pTableBody .pt-row').forEach(function(r){
+                var p = r.querySelector('.pt-c.pid');
+                if(p && p.textContent.trim() === edited) target = r;
+            });
+        }
+        if(target){
+            // 编辑模式：替换原行
+            body.replaceChild(row, target);
+        }else{
+            body.appendChild(row);
+        }
+        window.editingPid = '';
+        sortProblems();
+        if(window.npSave) npSave();
+
+        // 更新计数
+        var cnt = document.getElementById('pfCount');
+        if(cnt){
+            var n = document.querySelectorAll('#pTableBody .pt-row').length;
+            cnt.textContent = String(n);
+        }
+
+        // 清空表单
+        document.getElementById('npPid').value = '';
+        document.getElementById('npTitle').value = '';
+        document.getElementById('npTags').value = '';
+        if(window.npSetTags) window.npSetTags([]);
+        document.getElementById('npDesc').value = '';
+        ['npPidTip','npTitleTip','npTagTip'].forEach(function(id){
+            var el = document.getElementById(id);
+            if(el){ el.textContent = ''; el.className = 'np-tip'; }
+        });
+
+        // 保存后跳到该题详情页
+        document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+        var ppPage = document.getElementById('page-problem');
+        if(ppPage) ppPage.classList.add('active');
+        // 重新渲染详情
+        var newRow = null;
+        document.querySelectorAll('#pTableBody .pt-row').forEach(function(r){
+            var p = r.querySelector('.pt-c.pid');
+            if(p && p.textContent.trim() === pid) newRow = r;
+        });
+        if(newRow){
+            var nnm = newRow.querySelector('.pt-c.name');
+            var ndf = newRow.querySelector('.pt-c.diff span');
+            var nttl = document.getElementById('ppTitle');
+            if(nttl) nttl.textContent = pid + ' ' + (nnm ? nnm.textContent.trim() : '');
+            var nde = document.getElementById('ppDesc');
+            if(nde){
+                var ntgs = [];
+                newRow.querySelectorAll('.pt-c.tags .tagx').forEach(function(el){
+                    ntgs.push(el.textContent.trim());
+                });
+                var ndsc = newRow.dataset.desc || '';
+                var ndscHtml = ndsc
+                    ? ((typeof mdToHtml === 'function') ? mdToHtml(ndsc) : '<p>' + ndsc + '</p>')
+                    : '<p>这道题的详细描述还在编写中……</p>';
+                nde.innerHTML = ndscHtml;
+            }
+            document.title = pid + ' ' + (nnm ? nnm.textContent.trim() : '') + ' · RJOI';
+        }
+        document.querySelectorAll('.sidebar a').forEach(function(a){ a.classList.remove('active'); });
+        var side = document.querySelector('.sidebar a[data-page="problems"]');
+        if(side) side.classList.add('active');
+
+        // 同步 URL：本地 ?problem-PID，线上 /problem/PID
+        if(history.pushState && pid){
+            try{
+                var u = (location.protocol === 'file:')
+                    ? (location.pathname + '?problem=' + encodeURIComponent(pid))
+                    : ('/problem/' + encodeURIComponent(pid));
+                history.pushState({problem: pid}, '', u);
+            }catch(err){}
+        }
+        window.scrollTo({top:0, behavior:'smooth'});
+    });
+})();
+
+
+document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var btn = t.closest('#ppEdit');
+    if(!btn) return;
+    e.preventDefault();
+    if(!isAdmin()){ alert('没有权限访问'); return; }
+    var title = (document.getElementById('ppTitle') || {}).textContent || '';
+    var m = title.match(/^(\S+)\s+(.*)$/);
+    var pid = m ? m[1] : '';
+    var name = m ? m[2] : title;
+    window.editingPid = pid;
+    var pidIn = document.getElementById('npPid');
+    var titleIn = document.getElementById('npTitle');
+    if(pidIn) pidIn.value = pid;
+    if(titleIn) titleIn.value = name;
+
+    // 预填题库 / 难度 / 标签
+    var row = null;
+    document.querySelectorAll('#pTableBody .pt-row').forEach(function(r){
+        var p = r.querySelector('.pt-c.pid');
+        if(p && p.textContent.trim() === pid) row = r;
+    });
+    if(row){
+        // 描述
+        var descEl2 = document.getElementById('npDesc');
+        if(descEl2) descEl2.value = row.dataset.desc || '';
+        setTimeout(function(){ if(window.npRenderPreview) window.npRenderPreview(); }, 30);
+        // 题库
+        var bk = row.dataset.bank || 'theme';
+        var bkRow = document.getElementById('npBankRow');
+        if(bkRow){
+            bkRow.querySelectorAll('.np-pill').forEach(function(a){
+                a.classList.toggle('active', a.getAttribute('data-npbank') === bk);
+            });
+        }
+        var bkHid = document.getElementById('npBank');
+        if(bkHid) bkHid.value = bk;
+
+        // 难度
+        var dfEl = row.querySelector('.pt-c.diff span');
+        var dfText = dfEl ? dfEl.textContent.trim() : '暂无评定';
+        var dfRow = document.getElementById('npDiffRow');
+        if(dfRow){
+            dfRow.querySelectorAll('.np-pill').forEach(function(a){
+                a.classList.toggle('active', a.getAttribute('data-npdiff') === dfText);
+            });
+        }
+        var dfHid = document.getElementById('npDiff');
+        if(dfHid) dfHid.value = dfText;
+        var dfClsHid = document.getElementById('npDiffCls');
+        if(dfClsHid && dfEl) dfClsHid.value = (dfEl.className || 'd0');
+        var rateHid = document.getElementById('npRate');
+        if(rateHid && dfRow){
+            dfRow.querySelectorAll('.np-pill').forEach(function(a){
+                if(a.getAttribute('data-npdiff') === dfText) rateHid.value = a.getAttribute('data-rate');
+            });
+        }
+
+        // 标签
+        var tgs = [];
+        row.querySelectorAll('.pt-c.tags .tagx').forEach(function(el){
+            tgs.push(el.textContent.trim());
+        });
+    }
+
+    // 标签：延迟到页面切换后再写入
+    var tgs2 = [];
+    if(row){
+        row.querySelectorAll('.pt-c.tags .tagx').forEach(function(el){
+            tgs2.push(el.textContent.trim());
+        });
+    }
+    setTimeout(function(){
+        if(window.npSetTags) window.npSetTags(tgs2);
+    }, 60);
+    var h = document.querySelector('#page-newproblem .cc-title');
+    if(h) h.textContent = '编辑题目';
+    var sub = document.getElementById('npSubmit');
+    if(sub) sub.textContent = '保存修改';
+    document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+    var np = document.getElementById('page-newproblem');
+    if(np) np.classList.add('active');
+    document.querySelectorAll('.sidebar a').forEach(function(a){ a.classList.remove('active'); });
+    var side = document.querySelector('.sidebar a[data-page="problems"]');
+    if(side) side.classList.add('active');
+    document.title = '编辑题目 · RJOI';
+
+    // 同步 URL：本地用 ?edit-P18108，线上用 /problem/P18108/edit
+    if(history.pushState && pid){
+        try{
+            var url = (location.protocol === 'file:')
+                ? (location.pathname + '?edit-' + encodeURIComponent(pid))
+                : ('/problem/' + encodeURIComponent(pid) + '/edit');
+            history.pushState({editProblem: pid}, '', url);
+        }catch(err){}
+    }
+    window.scrollTo({top:0, behavior:'smooth'});
+}, true);
+
+
+// ===== 添加题目：表单交互 =====
+(function(){
+    // ---- 题库切换 ----
+    var bankRow = document.getElementById('npBankRow');
+    var bankHid = document.getElementById('npBank');
+    if(bankRow){
+        bankRow.querySelectorAll('.np-pill').forEach(function(a){
+            a.addEventListener('click', function(e){
+                e.preventDefault();
+                bankRow.querySelectorAll('.np-pill').forEach(function(x){ x.classList.remove('active'); });
+                a.classList.add('active');
+                if(bankHid) bankHid.value = a.getAttribute('data-npbank');
+            });
+        });
+    }
+
+    // ---- 难度切换 ----
+    var diffRow = document.getElementById('npDiffRow');
+    var diffHid = document.getElementById('npDiff');
+    var diffClsHid = document.getElementById('npDiffCls');
+    var rateHid = document.getElementById('npRate');
+    if(diffRow){
+        diffRow.querySelectorAll('.np-pill').forEach(function(a){
+            a.addEventListener('click', function(e){
+                e.preventDefault();
+                diffRow.querySelectorAll('.np-pill').forEach(function(x){ x.classList.remove('active'); });
+                a.classList.add('active');
+                if(diffHid)   diffHid.value   = a.getAttribute('data-npdiff');
+                if(diffClsHid) diffClsHid.value = a.getAttribute('data-cls');
+                if(rateHid)   rateHid.value   = a.getAttribute('data-rate');
+            });
+        });
+    }
+
+    // ---- 标签库（分类）----
+    var TAG_LIB = [
+        { name: '\u7b97\u6cd5', tab: true, groups: [
+            { name: '\u6570\u636e\u7ed3\u6784', cls: 'tagx-algo', items: ['\u7ebf\u6bb5\u6811', '\u6811\u72b6\u6570\u7ec4', '\u5355\u8c03\u6808', '\u5355\u8c03\u961f\u5217', '\u5e76\u67e5\u96c6', '\u5806', '\u5e73\u8861\u6811', 'ST \u8868', '\u5206\u5757', '\u54c8\u5e0c'] },
+            { name: '\u641c\u7d22', cls: 'tagx-algo', items: ['\u6df1\u5ea6\u4f18\u5148\u641c\u7d22', '\u5e7f\u5ea6\u4f18\u5148\u641c\u7d22', '\u53cc\u5411\u641c\u7d22', '\u8fed\u4ee3\u52a0\u6df1', '\u542f\u53d1\u5f0f\u641c\u7d22', '\u526a\u679d', '\u8bb0\u5fc6\u5316\u641c\u7d22', '\u6298\u534a\u641c\u7d22'] },
+            { name: '\u52a8\u6001\u89c4\u5212', cls: 'tagx-algo', items: ['\u80cc\u5305', '\u72b6\u538b DP', '\u533a\u95f4 DP', '\u6811\u5f62 DP', '\u6570\u4f4d DP', '\u671f\u671b DP', '\u6362\u6839 DP', '\u659c\u7387\u4f18\u5316', '\u5355\u8c03\u961f\u5217\u4f18\u5316', '\u77e9\u9635\u5feb\u901f\u5e42\u4f18\u5316'] },
+            { name: '\u56fe\u8bba', cls: 'tagx-algo', items: ['\u6700\u77ed\u8def', '\u6700\u5c0f\u751f\u6210\u6811', '\u62d3\u6251\u6392\u5e8f', '\u5f3a\u8fde\u901a\u5206\u91cf', '\u7f51\u7edc\u6d41', '\u4e8c\u5206\u56fe\u5339\u914d', 'LCA'] },
+            { name: '\u6570\u5b66', cls: 'tagx-algo', items: ['\u6570\u8bba', '\u7ec4\u5408\u6570\u5b66', '\u6982\u7387\u671f\u671b', '\u77e9\u9635', '\u591a\u9879\u5f0f', '\u535a\u5f08\u8bba'] },
+            { name: '\u5176\u4ed6', cls: 'tagx-algo', items: ['\u8d2a\u5fc3', '\u4e8c\u5206', '\u6392\u5e8f', '\u6a21\u62df', '\u5206\u6cbb', '\u5206\u7c7b\u8ba8\u8bba', '\u6784\u9020'] }
+        ]},
+        { name: '\u6765\u6e90', tab: true, groups: [
+            { name: '', cls: 'tagx-title', items: ['RJ27-S', 'RJ \u5165\u95e8\u8d5b'] }
+        ]},
+        { name: '\u65f6\u95f4', tab: true, groups: [
+            { name: '', cls: 'tagx-time', items: ['2026', '2027', '2028'] }
+        ]}
+    ];
+
+    var selectedTags = [];
+
+    function clsOf(name, groupCls){
+        if(groupCls) return groupCls;
+        if(/^\d{4}$/.test(name)) return 'tagx-time';
+        return 'tagx-algo';
+    }
+
+    function groupClsOf(name){
+        for(var i = 0; i < TAG_LIB.length; i++){
+            var gs = TAG_LIB[i].groups || [];
+            for(var j = 0; j < gs.length; j++){
+                if((gs[j].items || []).indexOf(name) >= 0) return gs[j].cls;
+            }
+        }
+        if(/^\d{4}$/.test(name)) return 'tagx-time';
+        return 'tagx-algo';
+    }
+
+    function syncHidden(){
+        var hid = document.getElementById('npTags');
+        if(hid) hid.value = selectedTags.join(',');
+    }
+
+    function renderSel(){
+        var box = document.getElementById('npTagSel');
+        if(!box) return;
+        box.innerHTML = '';
+        if(!selectedTags.length){
+            box.innerHTML = '<span class="np-empty">\u6682\u672a\u9009\u62e9\u6807\u7b7e</span>';
+            return;
+        }
+        selectedTags.forEach(function(t){
+            var s = document.createElement('span');
+            s.className = 'tagx ' + groupClsOf(t);
+            s.textContent = t;
+            s.style.cursor = 'pointer';
+            s.title = '点击移除';
+            s.addEventListener('click', function(){
+                var idx = selectedTags.indexOf(t);
+                if(idx >= 0) selectedTags.splice(idx, 1);
+                syncHidden();
+                renderSel();
+                renderPanel();
+            });
+            box.appendChild(s);
+        });
+    }
+
+    var curTab = 0;
+
+    function renderPanel(){
+        var panel = document.getElementById('npTagPanel');
+        if(!panel) return;
+
+        var tabsHtml = '<div class="np-tagtabs">';
+        TAG_LIB.forEach(function(g, gi){
+            tabsHtml += '<a href="#" class="np-tagtab' + (gi === curTab ? ' active' : '') + '" data-ti="' + gi + '">' + g.name + '</a>';
+        });
+        tabsHtml += '<input type="text" class="np-tagsearch" id="npTagSearch" placeholder="\u641c\u7d22\u5168\u90e8\u6807\u7b7e">';
+        tabsHtml += '</div><div class="np-tagbody" id="npTagBody"></div>';
+
+        panel.innerHTML = tabsHtml;
+
+        // tab 切换
+        panel.querySelectorAll('.np-tagtab').forEach(function(a){
+            a.addEventListener('click', function(e){
+                e.preventDefault();
+                curTab = parseInt(a.getAttribute('data-ti'), 10) || 0;
+                renderPanel();
+            });
+        });
+
+        // 搜索
+        var srch = document.getElementById('npTagSearch');
+        var body = document.getElementById('npTagBody');
+        if(srch){
+            srch.addEventListener('input', function(){ renderBody(srch.value.trim()); });
+        }
+        renderBody('');
+
+        function renderBody(kw){
+            if(!body) return;
+            body.innerHTML = '';
+
+            // 承平头去扁：当前 tab 下的所有分组
+            var list = [];
+            if(kw){
+                TAG_LIB.forEach(function(tb){
+                    (tb.groups || []).forEach(function(g){ list.push({ name: g.name, cls: g.cls, items: g.items }); });
+                });
+            }else{
+                var tb = TAG_LIB[curTab];
+                (tb && tb.groups ? tb.groups : []).forEach(function(g){
+                    list.push({ name: g.name, cls: g.cls, items: g.items });
+                });
+            }
+
+            list.forEach(function(g){
+                var items = (g.items || []).filter(function(t){
+                    return !kw || t.toLowerCase().indexOf(kw.toLowerCase()) >= 0;
+                });
+                if(!items.length) return;
+                var wrap = document.createElement('div');
+                wrap.className = 'np-taggroup';
+                var h = document.createElement('div');
+                h.className = 'np-taggname';
+                h.textContent = g.name || '';
+                if(g.name) wrap.appendChild(h);
+                var its = document.createElement('div');
+                its.className = 'np-tagitems';
+                items.forEach(function(t){
+                    var a = document.createElement('a');
+                    a.href = '#';
+                    var kcls = g.cls === 'tagx-title' ? 'tk-title' : (g.cls === 'tagx-time' ? 'tk-time' : 'tk-algo');
+                    a.className = 'np-tagitem ' + kcls + (selectedTags.indexOf(t) >= 0 ? ' on' : '');
+                    a.textContent = t;
+                    a.addEventListener('click', function(e){
+                        e.preventDefault();
+                        var idx = selectedTags.indexOf(t);
+                        if(idx >= 0) selectedTags.splice(idx, 1);
+                        else selectedTags.push(t);
+                        syncHidden();
+                        renderSel();
+                        a.classList.toggle('on');
+                    });
+                    its.appendChild(a);
+                });
+                wrap.appendChild(its);
+                body.appendChild(wrap);
+            });
+        }
+    }
+
+
+
+    // 题目信息整块折叠
+    var infoFold = document.getElementById('npInfoFold');
+    var infoBody = document.getElementById('npInfoBody');
+    if(infoFold && infoBody){
+        infoFold.addEventListener('click', function(e){
+            e.preventDefault();
+            var collapsed = infoBody.classList.toggle('collapsed');
+            infoFold.textContent = collapsed ? '题目信息 ▸' : '题目信息 ▾';
+        });
+    }
+
+    // 添加标签：展开/收起面板
+    var addTagBtn = document.getElementById('npAddTag');
+    var tagPanelEl = document.getElementById('npTagPanel');
+    if(addTagBtn && tagPanelEl){
+        addTagBtn.addEventListener('click', function(e){
+            e.preventDefault();
+            var open = tagPanelEl.style.display !== 'none';
+            tagPanelEl.style.display = open ? 'none' : '';
+            addTagBtn.textContent = open ? '+ 添加标签' : '− 收起标签';
+        });
+    }
+
+    function setTags(list){
+        selectedTags = (list || []).slice();
+        syncHidden();
+        renderSel();
+        renderPanel();
+        // 可见性保底：如果容器被隐藏则强制显示
+        var box = document.getElementById('npTagSel');
+        if(box) box.style.display = '';
+    }
+    window.npSetTags = setTags;
+
+    function checkTags(){
+        var tip = document.getElementById('npTagTip');
+        if(!tip) return true;
+        if(!selectedTags.length){ tip.textContent = ''; tip.className = 'np-tip'; return true; }
+        tip.textContent = '\u2713 \u5df2\u9009 ' + selectedTags.length + ' \u4e2a\u6807\u7b7e';
+        tip.className = 'np-tip ok';
+        return true;
+    }
+
+    // ---- 题目名称不能为空（实时）----
+    function checkTitle(){
+        var inp = document.getElementById('npTitle');
+        var tip = document.getElementById('npTitleTip');
+        if(!inp || !tip) return true;
+        if(!(inp.value || '').trim()){
+            tip.textContent = '题目名称不能为空';
+            tip.className = 'np-tip err';
+            return false;
+        }
+        tip.textContent = '';
+        tip.className = 'np-tip';
+        return true;
+    }
+    var titleInp = document.getElementById('npTitle');
+    if(titleInp){ titleInp.addEventListener('input', checkTitle); }
+
+    // ---- 题目编号查重（实时）----
+    function checkPid(){
+        var inp = document.getElementById('npPid');
+        var tip = document.getElementById('npPidTip');
+        if(!inp || !tip) return true;
+        var v = (inp.value || '').trim();
+        if(!v){ tip.textContent = ''; tip.className = 'np-tip'; return true; }
+        var dup = false;
+        document.querySelectorAll('#pTableBody .pt-c.pid').forEach(function(el){
+            var cur = el.textContent.trim();
+            if(cur === v && cur !== (window.editingPid || '')) dup = true;
+        });
+        if(dup){
+            tip.textContent = '题目编号“' + v + '”已存在';
+            tip.className = 'np-tip err';
+            return false;
+        }
+        tip.textContent = '';
+        tip.className = 'np-tip';
+        return true;
+    }
+    var pidInp = document.getElementById('npPid');
+    if(pidInp){ pidInp.addEventListener('input', checkPid); }
+
+    renderSel();
+    renderPanel();
+})();
+
+
+// ===== 预览 / 全屏 =====
+(function(){
+    // 实时预览
+    var ed = document.getElementById('npDesc');
+    var pv = document.getElementById('npPreview');
+    function renderPreview(){
+        if(!ed || !pv) return;
+        try{
+            pv.innerHTML = (typeof mdToHtml === 'function') ? mdToHtml(ed.value || '') : (ed.value || '');
+        }catch(err){
+            pv.textContent = ed.value || '';
+        }
+    }
+    if(ed){ ed.addEventListener('input', renderPreview); renderPreview(); }
+    window.npRenderPreview = renderPreview;
+
+    // 全屏
+    var exp = document.getElementById('npExpand');
+    var wrap = document.getElementById('npDescWrap');
+    if(exp && wrap){
+        exp.addEventListener('click', function(e){
+            e.preventDefault();
+            var full = wrap.classList.toggle('fullscreen');
+            exp.textContent = full ? '退出全屏' : '全屏编辑';
+            if(typeof renderPreview === 'function') renderPreview();
+        });
+    }
+})();
+
+
+// ===== 题库持久化 =====
+function npBuildRow(p){
+    var row = document.createElement('div');
+    row.className = 'pt-row';
+    row.dataset.bank = p.bank || 'theme';
+    row.dataset.title = p.title || p.name || '';
+    row.dataset.diff = p.diff || '';
+    row.dataset.desc = p.desc || '';
+    var tagHtml = '';
+    (p.tags || []).forEach(function(t){
+        tagHtml += '<span class="' + (t.c || 'tagx tagx-algo') + '">' + t.t + '</span>';
+    });
+    row.innerHTML =
+        '<span class="pt-c st"></span>' +
+        '<span class="pt-c pid">' + (p.pid || '') + '</span>' +
+        '<span class="pt-c name"><a href="#">' + (p.name || '') + '</a></span>' +
+        '<span class="pt-c tags">' + tagHtml + '</span>' +
+        '<span class="pt-c diff"><span class="' + (p.diffCls || 'd0') + '">' + (p.diff || '暂无评定') + '</span></span>' +
+        '<span class="pt-c rate"><span class="bar"><i style="width:' + (p.rate || '0%') + '"></i></span></span>';
+    return row;
+}
+
+function npCollectRows(){
+    var data = [];
+    document.querySelectorAll('#pTableBody .pt-row').forEach(function(r){
+        var pidEl = r.querySelector('.pt-c.pid');
+        var nameEl = r.querySelector('.pt-c.name');
+        var difEl = r.querySelector('.pt-c.diff span');
+        var rateEl = r.querySelector('.pt-c.rate i');
+        var tags = [];
+        r.querySelectorAll('.pt-c.tags .tagx').forEach(function(el){
+            tags.push({ t: el.textContent.trim(), c: el.className });
+        });
+        data.push({
+            pid: (pidEl ? pidEl.textContent.trim() : ''),
+            name: (nameEl ? nameEl.textContent.trim() : ''),
+            bank: r.dataset.bank || 'theme',
+            title: r.dataset.title || (nameEl ? nameEl.textContent.trim() : ''),
+            diff: difEl ? difEl.textContent.trim() : '',
+            diffCls: difEl ? (difEl.className || 'd0') : 'd0',
+            tags: tags,
+            rate: rateEl ? (rateEl.style.width || '0%') : '0%',
+            desc: r.dataset.desc || ''
+        });
+    });
+    return data;
+}
+
+function npSave(){
+    try{ localStorage.setItem('rjoi_problems', JSON.stringify(npCollectRows())); }catch(e){}
+}
+window.npSave = npSave;
+
+function npRestore(){
+    var raw = null;
+    try{ raw = localStorage.getItem('rjoi_problems'); }catch(e){}
+    if(!raw) { npSave(); return; }     // 首次访问：把 HTML 原始数据存下来
+    var data = null;
+    try{ data = JSON.parse(raw); }catch(e){ data = null; }
+    if(!data || !data.length) return;
+    var body = document.getElementById('pTableBody');
+    if(!body) return;
+    body.innerHTML = '';
+    data.forEach(function(p){ body.appendChild(npBuildRow(p)); });
+    var cnt = document.getElementById('pfCount');
+    if(cnt) cnt.textContent = String(data.length);
+}
+window.npRestore = npRestore;
 
 // ===== 侧栏折叠 =====
 var sb = document.getElementById('sidebar');
