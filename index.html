@@ -123,7 +123,7 @@ a{color:inherit;text-decoration:none}
 .page.active{display:flex}
 
 .empty{padding:90px 20px;text-align:center;color:var(--text-3);font-size:15px}
-.footer{text-align:center;font-size:13px;color:var(--text-3);padding:26px 0 40px}
+.footer{text-align:center;font-size:12px;color:var(--text-3);padding:14px 0 16px}
 
 /* 首页 */
 .hero{
@@ -238,20 +238,36 @@ a{color:inherit;text-decoration:none}
     padding:14px 22px;border-top:1px solid #f1f4f8;
 }
 /* ===== 题库页 ===== */
-.pfilter{padding:18px 24px}
+
+
+/* 已选择行：标签左，按钮右 */
+.pf-row-sel{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-bottom:0;margin-top:-2px;padding:0}
+.pf-row-sel .pf-selchips{flex:1;min-width:0}
+.pf-row-sel .pf-actions{flex:none;margin-left:auto}
+
+/* 题库筛选区整体压缩 */
+
+#page-problems .pfilter input,
+#page-problems .pfilter .cf-btn{padding:3px 12px!important;font-size:12.5px!important;line-height:1.5!important;height:22px!important;border-radius:4px!important;display:inline-flex;align-items:center;justify-content:center}
+#page-problems .pfilter .pf-clear{font-size:12.5px!important;line-height:1.5!important}
+#page-problems .pfilter .pf-selchips{font-size:12px!important}
+.pfilter{padding:2px 14px 4px;zoom:1;background:transparent;border:none;box-shadow:none;border-radius:0}
+/* 题库页：筛选区贴紧顶部 */
+#page-problems{gap:8px;padding-top:0}
+
 .pf-dd{position:relative}
-.pf-diff{padding:3px 10px;border-radius:4px;font-size:14.5px;font-weight:600;transition:.15s;outline:none}
+.pf-diff{padding:2px 9px;border-radius:4px;font-size:13.5px;font-weight:600;transition:.15s;outline:none;line-height:1.5}
 .pf-diff:hover{background:#f2f6fd}
 .pf-diff.active{background:#e8eef8}
 .pf-dd-btn{
-    padding:4px 10px;border:1px solid #dbe2ec;border-radius:4px;
-    background:#fff;font-size:13.5px;font-family:inherit;color:#22272e;
-    height:30px;cursor:pointer;outline:none;
+    padding:2px 0;border:none;border-radius:0;
+    background:transparent;font-size:12.5px;font-family:inherit;color:#4a5568;
+    height:26px;cursor:pointer;outline:none;width:auto;
 }
 .pf-dd-btn span{display:none}
 .pf-dd-menu{
-    display:none;position:absolute;left:0;top:34px;z-index:30;
-    min-width:170px;padding:4px 0;
+    display:none;position:absolute;left:0;top:30px;z-index:30;
+    min-width:160px;padding:3px 0;
     background:#fff;border:1px solid #e6ebf2;border-radius:8px;
     box-shadow:0 8px 24px rgba(16,24,40,.12);
 }
@@ -260,8 +276,8 @@ a{color:inherit;text-decoration:none}
 .pf-dd-wide{min-width:200px}
 .pf-dd-wide a{font-size:14.5px;font-weight:500}
 .pf-dd-menu a:hover{background:#f5f9ff}
-.pf-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 6px;margin-bottom:10px}
-.pf-label{font-size:14.5px;color:#4a5568;font-weight:500;width:92px;flex:none}
+.pf-row{display:flex;align-items:center;flex-wrap:wrap;gap:0 4px;margin-bottom:0;min-height:24px}
+.pf-label{display:none}
 .pf-pill{padding:4px 12px;border-radius:4px;font-size:14px;color:#4a5568;transition:.15s;outline:none}
 .pf-pill:hover{background:#eef4fd;color:var(--brand)}
 .pf-pill.active{background:#63c463;color:#fff}
@@ -273,13 +289,14 @@ a{color:inherit;text-decoration:none}
 .pf-kw{font-size:14px;color:#4a5568;margin-left:8px}
 .pf-search{
     display:flex;align-items:center;gap:6px;
-    width:240px;height:30px;padding:0 10px;
+    flex:0 0 auto;width:160px;height:22px;padding:0 7px;
     border:1px solid #dbe2ec;border-radius:4px;background:#fff;color:#9aa3af;
 }
-.pf-search input{flex:1;border:none;outline:none;background:transparent;font-size:13.5px;font-family:inherit;color:#22272e}
+.pf-search input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:12px;font-family:inherit;color:#22272e}
+.pf-search > span{flex:none;font-size:13px;line-height:1}
 .pf-check{display:flex;align-items:center;gap:5px;font-size:13.5px;color:#4a5568;cursor:pointer}
-.pf-row-sel{align-items:flex-start}
-.pf-selchips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:24px}
+
+.pf-selchips{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .pf-empty{font-size:13.5px;color:#98a2b3}
 .selchip{
     display:inline-flex;align-items:center;gap:6px;
@@ -298,29 +315,29 @@ a{color:inherit;text-decoration:none}
 .selchip.t-diff{background:transparent;border:none;padding:0 2px}
 .selchip.t-back{background:#eef4fd;color:#2459b3;border:1px solid #c9dbf7}
 .selchip.t-level{background:#f4f0fd;color:#6b46c1;border:1px solid #ddd2f7}
-.pf-foot{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
-.pf-total{font-size:14.5px;color:#4a5568}
+.pf-foot{display:flex;align-items:center;justify-content:space-between;margin-top:0}
+.pf-total{font-size:12px;color:#8792a3}
 .pf-total b{color:#16233a;font-weight:600;margin:0 2px}
-.pf-actions{display:flex;align-items:center;gap:16px}
+.pf-actions{display:flex;align-items:center;gap:12px;padding-right:2px}
 .pf-clear{font-size:14px;color:var(--brand)}
 .pf-clear:hover{text-decoration:underline}
 
-.plist-card{padding:0}
+.plist-card{padding:0;background:transparent;border:none;box-shadow:none;border-radius:0}
 .ptable-head{
     display:grid;
-    grid-template-columns:56px 110px 1fr 190px 150px 120px;
+    grid-template-columns:56px 108px 1fr 320px 120px 100px;
     align-items:center;
-    padding:14px 24px;
-    background:#fafbfd;
+    padding:10px 20px;
+    background:transparent;
     border-bottom:1px solid #eef1f6;
     font-size:13.5px;color:#8a94a6;
 }
 .ptable-body{padding:0}
 .pt-row{
     display:grid;
-    grid-template-columns:56px 110px 1fr 190px 150px 120px;
+    grid-template-columns:56px 108px 1fr 320px 120px 100px;
     align-items:center;
-    padding:14px 24px;
+    padding:9px 20px;
     border-bottom:1px solid #f1f4f8;
     transition:.15s;
 }
@@ -331,11 +348,6 @@ a{color:inherit;text-decoration:none}
 .pt-c.name a{color:#2e6fdb;font-size:15px}
 .pt-c.name a:hover{text-decoration:underline}
 .pt-c.st{display:flex;align-items:center}
-.pt-c.tags{display:flex;gap:6px;flex-wrap:wrap}
-.tagx{display:inline-block;padding:1px 8px;border-radius:4px;font-size:13px;line-height:1.5}
-.tagx-title{background:#e6f4ea;color:#1a7f43;font-size:13px;padding:1px 8px;border-radius:4px;line-height:1.5;display:inline-block}
-.tagx-algo{background:#e3f6f8;color:#0e9bb8;font-size:13px;padding:1px 8px;border-radius:4px;line-height:1.5;display:inline-block}
-.tagx-time{background:#fdf0e2;color:#c9700a;font-size:13px;padding:1px 8px;border-radius:4px;line-height:1.5;display:inline-block}
 .hide-algo .tagx-algo{display:none}
 .tagToggle{font-size:12.5px;color:#2e6fdb;margin-left:8px;font-weight:400}
 .tagToggle:hover{text-decoration:underline}
@@ -621,6 +633,47 @@ input.nc-radio-input,
 .login-link{font-size:13px;color:#2e6fdb}
 .login-link:hover{text-decoration:underline}
 
+
+
+/* 管理员用户名：紫色 */
+.user-admin{color:#993ED2!important;font-weight:600}
+/* 顶栏用户名 */
+.top-user{
+    font-size:13.5px;color:#22272e;text-decoration:none;
+    padding:0 4px;white-space:nowrap;
+}
+.top-user.user-admin{color:#993ED2!important;font-weight:600}
+
+
+/* 顶栏登出：纯文字无边框 */
+.top-logout{
+    font-size:13.5px;color:#8a94a6;
+    text-decoration:none;padding:0 4px;
+    white-space:nowrap;transition:.15s;
+}
+.top-logout:hover{color:#e04b4b}
+
+/* 注册页 */
+/* 密码校验提示 */
+.reg-tip{font-size:12px;min-height:16px;line-height:16px;margin-top:2px}
+.reg-tip.ok{color:#1a7f43}
+.reg-tip.err{color:#e04b4b}
+/* 密码框错误态 */
+input.reg-err{border-color:#e04b4b!important;background:#fff5f5!important}
+
+.reg-code-row{display:flex;gap:8px}
+.reg-code-row input{flex:1}
+.reg-code-btn{
+    flex:none;padding:0 12px;height:38px;
+    border:1px solid #2e6fdb;border-radius:6px;
+    background:#fff;color:#2e6fdb;font-size:13px;font-family:inherit;
+    cursor:pointer;transition:.15s;white-space:nowrap;
+}
+.reg-code-btn:hover{background:#f0f6ff}
+.reg-code-btn:disabled{
+    border-color:#dbe2ec;color:#98a2b3;cursor:not-allowed;background:#f7f9fc;
+}
+
 /* 添加比赛表单 */
 .nc-card{padding:12px 22px 16px;overflow:hidden}
 .nc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;margin-top:-2px}
@@ -790,6 +843,30 @@ input.nc-radio-input,
 .cl-item.is-hidden .cl-title a{color:#98a2b3}
 .cl-item.is-hidden .cl-time{color:#b8c0cc}
 
+
+/* 隐藏标签列 */
+.ptable-body.tags-hidden .pt-c.tags{visibility:hidden}
+#tagToggle{cursor:pointer}
+
+
+/* 题目标签：transform 等比缩放（浏览器字号下限无效时用） */
+.pt-c.tags{
+    display:flex; gap:3px; flex-wrap:wrap; align-items:center;
+    justify-content:flex-end;
+    padding-right:24px;
+}
+.pt-c.tags .tagx{
+    display:inline-block;
+    border-radius:3px;
+    padding:0 6px;
+    font-size:12px;
+    line-height:1.5;
+    white-space:nowrap;
+}
+.tagx-title{background:#e6f4ea;color:#1a7f43}
+.tagx-algo{background:#e3f6f8;color:#0e9bb8}
+.tagx-time{background:#fdf0e2;color:#c9700a}
+
 /* 隐藏标签：浅灰底 + 灰字 */
 .ranklist .tag-hidden,
 .tag.tag-hidden,
@@ -811,8 +888,10 @@ input.nc-radio-input,
 <header class="topbar">
     <div class="brand"><span class="brand-dot"></span>RJOI</div>
     <div class="top-right">
-        <a href="/login" class="btn-sm btn-ghost" data-page="login" style="text-decoration:none;display:inline-block;line-height:normal">登录</a>
-        <button class="btn-sm">注册</button>
+        <a href="/login" class="top-logout" id="topLogin" data-page="login">登录</a>
+        <a href="/register" class="top-logout" id="topReg" data-page="register">注册</a>
+        <a href="#" class="top-logout" id="topLogout" style="display:none">登出</a>
+        <a href="profile.html" target="_blank" rel="noopener" class="top-user" id="topUser" style="display:none"></a>
         <a class="avatar" title="个人主页" href="profile.html" target="_blank" rel="noopener"><img src="avatar.png" alt="头像"></a>
     </div>
 </header>
@@ -886,9 +965,9 @@ input.nc-radio-input,
                 <div class="pf-row">
                     <span class="pf-label">筛选</span>
                     <button class="pf-dd-btn" id="tagBtn">筛选条件（算法/类型）</button>
-                    <span class="pf-kw">关键词</span>
+                    
                     <div class="pf-search">
-                        <input type="text" placeholder="算法、标题或题目编号" id="pfSearch">
+                        <input type="text" placeholder="搜索题目" id="pfSearch">
                         <span>&#128269;</span>
                     </div>
                     <label class="pf-check"><input type="checkbox"> 搜索题面</label>
@@ -898,25 +977,15 @@ input.nc-radio-input,
                     <div class="pf-selchips" id="pfSelChips">
                         <span class="pf-empty">暂未选择筛选条件。</span>
                     </div>
-                </div>
-                <div class="pf-foot">
-                    <span class="pf-total">共计 <b id="pfCount">8</b> 条结果</span>
                     <div class="pf-actions">
                         <a href="#" class="pf-clear" id="pfClear">清除筛选</a>
                         <button class="cf-btn" id="pfBtn">搜索</button>
                     </div>
+                    <span class="pf-total" style="display:none">共计 <b id="pfCount">8</b> 条结果</span>
                 </div>
             </section>
 
             <section class="card plist-card">
-                <div class="ptable-head">
-                    <span class="pt-h st">状态</span>
-                    <span class="pt-h pid">题号</span>
-                    <span class="pt-h name">题目名称</span>
-                    <span class="pt-h tags">标签 <a href="#" class="tagToggle" id="tagToggle">显示算法</a></span>
-                    <span class="pt-h diff">难度</span>
-                    <span class="pt-h rate">通过率</span>
-                </div>
                 <div class="ptable-body" id="pTableBody">
 
                     <div class="pt-row" data-bank="theme" data-title="『RJ27-S』冬日购物/winter">
@@ -1139,7 +1208,7 @@ input.nc-radio-input,
 
                     <div class="login-field">
                         <label>密码</label>
-                        <input type="password" id="loginPass" value="rjoi123456" autocomplete="current-password">
+                        <input type="password" id="loginPass" placeholder="请输入密码" autocomplete="current-password">
                     </div>
 
                     <label class="login-remember"><input type="checkbox" id="loginRemember" checked> 记住我</label>
@@ -1149,6 +1218,65 @@ input.nc-radio-input,
                     <div class="login-foot">
                         <a href="#" class="login-link">忘记密码？</a>
                         <a href="#" class="login-link">注册新账号</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="page" id="page-register">
+
+            <section class="card ccontest-head">
+                <div class="cc-head-top">
+                    <h2 class="cc-title">注册</h2>
+                </div>
+            </section>
+
+            <div class="card login-card">
+                <div class="login-box">
+                    <div class="login-avatar">
+                        <img src="avatar.png" alt="RJOI">
+                    </div>
+                    <h3 class="login-title">注册 RJOI 账号</h3>
+
+                    <div class="login-field">
+                        <label>用户名</label>
+                        <input type="text" id="regUser" placeholder="4~16 位字母、数字或下划线" autocomplete="username">
+                    </div>
+
+                    <div class="login-field">
+                        <label>邮箱</label>
+                        <input type="email" id="regEmail" placeholder="example@qq.com" autocomplete="email">
+                    </div>
+
+                    <div class="login-field">
+                        <label>密码</label>
+                        <input type="password" id="regPass" placeholder="至少 8 位，含字母和数字" autocomplete="new-password">
+                    </div>
+
+                    <div class="login-field">
+                        <label>重复密码</label>
+                        <input type="password" id="regPass2" placeholder="再次输入密码" autocomplete="new-password">
+                        <span class="reg-tip" id="regPassTip"></span>
+                    </div>
+
+                    <div class="login-field">
+                        <label>邮箱验证码</label>
+                        <div class="reg-code-row">
+                            <input type="text" id="regCode" placeholder="6 位数字" maxlength="6">
+                            <button type="button" class="reg-code-btn" id="regSendCode">发送验证码</button>
+                        </div>
+                    </div>
+
+                    <label class="login-remember">
+                        <input type="checkbox" id="regAgree"> 我已阅读并同意《用户协议》
+                    </label>
+
+                    <button class="login-btn" id="regBtn">注 册</button>
+
+                    <div class="login-foot">
+                        <a href="#" class="login-link" data-page="login">已有账号？去登录</a>
+                        <a href="#" class="login-link">用户协议</a>
                     </div>
                 </div>
             </div>
@@ -1802,7 +1930,8 @@ var PAGE_PATHS = {
     'problems': '/problems',
     'contests': '/contests',
     'newcontest': '/contests/new',
-    'login': '/login'
+    'login': '/login',
+    'register': '/register'
 };
 
 document.querySelectorAll('[data-page]').forEach(function(el){
@@ -1954,11 +2083,19 @@ var customSeq = 0;
 
 // 给隐藏的比赛列表项补「隐藏」标签
 function refreshHiddenBadges(){
+    var admin = (typeof isAdmin === 'function') ? isAdmin() : false;
     document.querySelectorAll('.cl-item').forEach(function(it){
         var tags = it.querySelector('.cl-tags');
         if(!tags) return;
         var badge = tags.querySelector('.tag-hidden');
         if(it.dataset.hidden === '1' || it.classList.contains('is-hidden')){
+            if(!admin){
+                // 非管理员：隐藏的比赛直接从列表移除
+                it.style.display = 'none';
+                return;
+            }
+            // 管理员：显示 + 淡化
+            it.style.display = '';
             it.classList.add('is-hidden');
             if(!badge){
                 var s = document.createElement('a');
@@ -1997,6 +2134,7 @@ function refreshHiddenBadges(){
                 tags.insertBefore(s, tags.firstChild);
             }
         }else{
+            it.style.display = '';
             it.classList.remove('is-hidden');
             if(badge) badge.remove();
         }
@@ -2129,6 +2267,7 @@ window.__createContest = function(){
         item.dataset.cat = cat;
         item.dataset.rule = rule;
         if(vis === 'hidden'){ item.dataset.hidden = '1'; item.classList.add('is-hidden'); }
+        if(window.setHiddenState) setHiddenState(cid, vis === 'hidden');
         item.dataset.lv = 'mid';
         // 模拟展示：新比赛固定为「未开始」
         var stateClass = 'soon';
@@ -2591,6 +2730,8 @@ function saveContestData(){
 
     if(vis2 === 'hidden'){ item.dataset.hidden = '1'; item.classList.add('is-hidden'); }
     else { item.dataset.hidden = '0'; item.classList.remove('is-hidden'); }
+    // 持久化
+    if(window.setHiddenState) setHiddenState(cid, vis2 === 'hidden');
 
     // 同步两处隐藏标签：倒计时右下 + 比赛类型行最左
     var typeTag = page.querySelector('.cc-type-row .tag-hidden');
@@ -2692,8 +2833,50 @@ document.addEventListener('click', function(ev){
         var user = (document.getElementById('loginUser').value || '').trim();
         var pass = document.getElementById('loginPass').value || '';
         if(!user){ alert('请输入账号'); return; }
-        if(pass !== 'rjoi123456'){ alert('密码错误（演示密码：rjoi123456）'); return; }
-        localStorage.setItem('rjoi_user', user);
+        if(!pass){ alert('请输入密码'); return; }
+
+        // 查找已注册账号（支持用户名 / 邮箱 / 编号）
+        var found = null;
+        try{
+            var list = JSON.parse(localStorage.getItem('rjoi_accounts') || '[]') || [];
+            for(var i = 0; i < list.length; i++){
+                var a = list[i];
+                if(a.user === user || a.email === user || ('RJ' + a.uid) === user){
+                    found = a; break;
+                }
+            }
+        }catch(e){}
+
+        if(found){
+            // 账号没有保存密码（旧数据）→ 首次登录直接采用输入的密码并保存
+            if(!found.pass){
+                found.pass = pass;
+                try{
+                    var lst = JSON.parse(localStorage.getItem('rjoi_accounts') || '[]') || [];
+                    for(var k = 0; k < lst.length; k++){
+                        if(lst[k].user === found.user){
+                            lst[k].pass = pass;
+                        }
+                    }
+                    localStorage.setItem('rjoi_accounts', JSON.stringify(lst));
+                    localStorage.setItem('rjoi_pass', pass);
+                }catch(e){}
+            }else if(pass !== found.pass){
+                alert('密码错误');
+                return;
+            }
+            localStorage.setItem('rjoi_user', found.user);
+            localStorage.setItem('rjoi_email', found.email || '');
+            localStorage.setItem('rjoi_uid', String(found.uid));
+            saveRemember(user, pass);
+        }else{
+            // 未注册：回退到演示密码
+            if(pass !== 'rjoi123456'){ alert('账号不存在或密码错误'); return; }
+            localStorage.setItem('rjoi_user', user);
+            saveRemember(user, pass);
+        }
+        // 立即刷新全站登录状态
+        refreshLoginState();
         document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
         document.getElementById('page-home').classList.add('active');
         document.querySelectorAll('.sidebar a').forEach(function(a){a.classList.remove('active');});
@@ -2703,7 +2886,21 @@ document.addEventListener('click', function(ev){
     });
     var saved = localStorage.getItem('rjoi_user');
     var inp = document.getElementById('loginUser');
+    var inpP = document.getElementById('loginPass');
+    var rem = document.getElementById('loginRemember');
     if(saved && inp) inp.value = saved;
+    // 恢复记住的密码
+    try{
+        var remU = localStorage.getItem('rjoi_remember_user');
+        var remP = localStorage.getItem('rjoi_remember_pass');
+        if(remU && remP){
+            if(inp) inp.value = remU;
+            if(inpP) inpP.value = remP;
+            if(rem) rem.checked = true;
+        }else if(rem){
+            rem.checked = false;
+        }
+    }catch(e){}
 })();
 
 // 只在排行榜页显示搜索框
@@ -2770,7 +2967,8 @@ var ROUTES = {
     '/contests': 'page-contests',
     '/contests/list': 'page-contests',
     '/contests/new': 'page-newcontest',
-    '/login': 'page-login'
+    '/login': 'page-login',
+    '/register': 'page-register'
 };
 
 // 比赛详情页的 Tab 后缀 → 面板 id 前缀
@@ -2922,7 +3120,8 @@ var PAGE_TITLES = {
     problems: '题库',
     contests: '比赛',
     newcontest: '修改比赛',
-    login: '登录'
+    login: '登录',
+    register: '注册'
 };
 
 function setTitleForPage(pageId){
@@ -2993,6 +3192,411 @@ document.addEventListener('DOMContentLoaded', function(){
     if(active) setTitleForPage(active.id);
 });
 
+
+// ===== 隐藏/显示题目标签 =====
+document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var tg = t.closest('#tagToggle');
+    if(!tg) return;
+    e.preventDefault();
+    var body = document.getElementById('pTableBody');
+    if(!body) return;
+    var hidden = body.classList.toggle('tags-hidden');
+    tg.textContent = hidden ? '显示标签' : '隐藏标签';
+}, true);
+
+
+// ===== 题目点击：未登录提示 =====
+document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var row = t.closest('.pt-row');
+    if(!row) return;
+    var a = t.closest('.pt-c.name a');
+    if(!a) return;
+    e.preventDefault();
+    var user = localStorage.getItem('rjoi_user');
+    if(!user){
+        alert('请先登录');
+        return;
+    }
+    alert('打开题目：' + (row.getAttribute('data-title') || ''));
+}, true);
+
+
+
+// ===== 密码一致性实时校验 =====
+(function(){
+    var p1 = document.getElementById('regPass');
+    var p2 = document.getElementById('regPass2');
+    var tip = document.getElementById('regPassTip');
+    if(!p1 || !p2 || !tip) return;
+
+    function check(){
+        var a = p1.value || '';
+        var b = p2.value || '';
+        if(!b){ tip.textContent = ''; tip.className = 'reg-tip'; return; }
+        if(a === b){
+            tip.textContent = '✓ 两次密码一致';
+            tip.className = 'reg-tip ok';
+        }else{
+            tip.textContent = '✗ 两次输入的密码不一致';
+            tip.className = 'reg-tip err';
+        }
+    }
+    p1.addEventListener('input', check);
+    p2.addEventListener('input', check);
+})();
+
+// ===== 注册 =====
+(function(){
+    var sentCode = '';      // 当前已发送的验证码（模拟）
+    var sentEmail = '';     // 发送到的邮箱
+    var countdown = 0;      // 倒计时秒数
+    var timer = null;
+
+    var btn = document.getElementById('regSendCode');
+    var regBtn = document.getElementById('regBtn');
+    if(!btn || !regBtn) return;
+
+    function setBtnDisabled(sec){
+        // 不做倒计时，保持按钮可用
+        btn.disabled = false;
+        btn.textContent = '发送验证码';
+    }
+
+    // 发送验证码
+    btn.addEventListener('click', function(){
+        var email = (document.getElementById('regEmail').value || '').trim();
+        if(!email){
+            alert('请先填写邮箱');
+            return;
+        }
+        if(!/^[\w.+-]+@[\w-]+\.[\w.]+$/.test(email)){
+            alert('邮箱格式不正确');
+            return;
+        }
+
+
+
+        // 邮箱已被注册则不允许发送
+        try{
+            var el2 = JSON.parse(localStorage.getItem('rjoi_accounts') || '[]') || [];
+            for(var q2 = 0; q2 < el2.length; q2++){
+                if((el2[q2].email || '').toLowerCase() === email.toLowerCase()){
+                    alert('邮箱「' + email + '」已被注册，请更换');
+                    return;
+                }
+            }
+        }catch(e8){}
+        // 模拟：生成 6 位验证码并自动填充
+        sentCode = String(Math.floor(100000 + Math.random() * 900000));
+        sentEmail = email;
+        var codeInput = document.getElementById('regCode');
+        if(codeInput) codeInput.value = sentCode;
+        setBtnDisabled(60);
+    });
+
+    // 提交注册
+    regBtn.addEventListener('click', function(){
+        var user  = (document.getElementById('regUser').value || '').trim();
+        var email = (document.getElementById('regEmail').value || '').trim();
+        var p1    = document.getElementById('regPass').value || '';
+        var p2    = document.getElementById('regPass2').value || '';
+        var code  = (document.getElementById('regCode').value || '').trim();
+        var agree = document.getElementById('regAgree').checked;
+
+        if(!user){ alert('请输入用户名'); return; }
+        if(!/^[A-Za-z0-9_]{4,16}$/.test(user)){
+            alert('用户名须为 4~16 位字母、数字或下划线');
+            return;
+        }
+        if(!email){ alert('请输入邮箱'); return; }
+        if(!/^[\w.+-]+@[\w-]+\.[\w.]+$/.test(email)){
+            alert('邮箱格式不正确');
+            return;
+        }
+        if(p1.length < 8){ alert('密码至少 8 位'); return; }
+        if(!/[A-Za-z]/.test(p1) || !/[0-9]/.test(p1)){
+            alert('密码需同时包含字母和数字');
+            return;
+        }
+        document.getElementById('regPass').classList.remove('reg-err');
+        document.getElementById('regPass2').classList.remove('reg-err');
+        if(p1 !== p2){
+            document.getElementById('regPass').classList.add('reg-err');
+            document.getElementById('regPass2').classList.add('reg-err');
+            var tp = document.getElementById('regPassTip');
+            if(tp){ tp.textContent = '✗ 两次输入的密码不一致'; tp.className = 'reg-tip err'; }
+            alert('两次输入的密码不一致，请重新输入');
+            document.getElementById('regPass2').focus();
+            return;
+        }
+        if(!sentCode){ alert('请先获取邮箱验证码'); return; }
+        if(code !== sentCode || email !== sentEmail){
+            alert('验证码错误或邮箱已变更');
+            return;
+        }
+        if(!agree){ alert('请先同意用户协议'); return; }
+
+        // 用户名 / 邮箱不能重复
+        try{
+            var accts = JSON.parse(localStorage.getItem('rjoi_accounts') || '[]') || [];
+            for(var ax = 0; ax < accts.length; ax++){
+                var aa = accts[ax];
+                if((aa.user || '').toLowerCase() === user.toLowerCase()){
+                    alert('用户名「' + user + '」已被占用，请换一个');
+                    return;
+                }
+                if((aa.email || '').toLowerCase() === email.toLowerCase()){
+                    alert('邮箱「' + email + '」已被注册，请换一个');
+                    return;
+                }
+            }
+        }catch(ez){}
+
+        // 注册成功：分配用户编号（自增，永不重复）
+        var uid = 1;
+        try{
+            // 读已有账号列表
+            var existList = [];
+            var rawList = localStorage.getItem('rjoi_accounts');
+            if(rawList){ try{ existList = JSON.parse(rawList) || []; }catch(e3){ existList = []; } }
+
+            // 取最大编号
+            var maxUid = 0;
+            for(var k = 0; k < existList.length; k++){
+                var u0 = parseInt(existList[k].uid || 0, 10);
+                if(u0 > maxUid) maxUid = u0;
+            }
+            // 再看计数器
+            var seq = parseInt(localStorage.getItem('rjoi_uid_seq') || '0', 10);
+            if(isNaN(seq)) seq = 0;
+            if(maxUid > seq) seq = maxUid;
+
+            uid = seq + 1;
+            localStorage.setItem('rjoi_uid_seq', String(uid));
+        }catch(e){}
+
+        // 保存账号信息 + 自动登录
+        try{
+            localStorage.setItem('rjoi_user', user);
+            localStorage.setItem('rjoi_email', email);
+            localStorage.setItem('rjoi_uid', String(uid));
+            localStorage.setItem('rjoi_pass', p1);
+            // 账号列表（支持多账号，含密码）
+            var list = [];
+            var raw = localStorage.getItem('rjoi_accounts');
+            if(raw){ try{ list = JSON.parse(raw) || []; }catch(e2){ list = []; } }
+            list.push({ uid: uid, user: user, email: email, pass: p1 });
+            localStorage.setItem('rjoi_accounts', JSON.stringify(list));
+        }catch(e){}
+
+        alert('注册成功！\n用户编号：RJ' + uid + '\n用户名：' + user + '\n现在可以用该账号登录了');
+        // 清空注册表单
+        ['regUser','regEmail','regPass','regPass2','regCode'].forEach(function(id){
+            var el = document.getElementById(id);
+            if(el) el.value = '';
+        });
+        var ag = document.getElementById('regAgree');
+        if(ag) ag.checked = false;
+        var tp = document.getElementById('regPassTip');
+        if(tp){ tp.textContent = ''; tp.className = 'reg-tip'; }
+        sentCode = ''; sentEmail = '';
+        if(btn){ btn.disabled = false; btn.textContent = '发送验证码'; }
+        // 跳首页
+        document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+        var home = document.getElementById('page-home');
+        if(home) home.classList.add('active');
+        document.querySelectorAll('.sidebar a').forEach(function(a){ a.classList.remove('active'); });
+        var side = document.querySelector('.sidebar a[data-page="home"]');
+        if(side) side.classList.add('active');
+        if(window.setTitleForPage) window.setTitleForPage('page-home');
+        if(history.pushState){
+            try{
+                var u = (location.protocol === 'file:') ? (location.pathname + '?home') : '/';
+                history.pushState({page:'home'}, '', u);
+            }catch(err){}
+        }
+        window.scrollTo({top:0, behavior:'smooth'});
+    });
+})();
+
+
+// ===== 管理员 & 用户名着色 =====
+var ADMIN_NAME = 'AI_god';
+
+function isAdmin(){
+    try{
+        var uid = localStorage.getItem('rjoi_uid');
+        if(uid === '1') return true;          // 编号 1 = 管理员
+        var u = localStorage.getItem('rjoi_user');
+        return !!u && u.toLowerCase() === ADMIN_NAME.toLowerCase();
+    }catch(e){ return false; }
+}
+window.isAdmin = isAdmin;
+
+// 给所有用户名链接上色
+function colorUsernames(){
+    var isAdm = isAdmin();
+    document.querySelectorAll('.uname a, .pname, #pfUser, .rk-uname').forEach(function(el){
+        var t = (el.textContent || '').trim();
+        if(isAdm && t.toLowerCase() === ADMIN_NAME.toLowerCase()){
+            el.classList.add('user-admin');
+        }else{
+            el.classList.remove('user-admin');
+        }
+    });
+}
+window.colorUsernames = colorUsernames;
+
+document.addEventListener('DOMContentLoaded', function(){ setTimeout(colorUsernames, 100); });
+if(document.readyState !== 'loading'){ setTimeout(colorUsernames, 100); }
+
+
+// 顶栏用户状态同步
+function syncTopbar(){
+    var el = document.getElementById('topUser');
+    var lg = document.getElementById('topLogin');
+    var rg = document.getElementById('topReg');
+    var u = '';
+    try{ u = localStorage.getItem('rjoi_user') || ''; }catch(e){}
+    if(el){
+        if(u){
+            el.textContent = u;
+            el.style.display = 'inline-block';
+            el.classList.toggle('user-admin', (typeof isAdmin === 'function') && isAdmin());
+        }else{
+            el.style.display = 'none';
+        }
+    }
+    if(lg) lg.style.display = u ? 'none' : 'inline-block';
+    if(rg) rg.style.display = u ? 'none' : 'inline-block';
+    var lo = document.getElementById('topLogout');
+    if(lo) lo.style.display = u ? 'inline-block' : 'none';
+    if(window.applyPermissions) applyPermissions();
+}
+window.syncTopbar = syncTopbar;
+
+// ===== 全局登录状态刷新（登录/登出/注册后调用）=====
+function refreshLoginState(){
+    if(window.syncTopbar) syncTopbar();
+    if(window.applyPermissions) applyPermissions();
+    if(window.colorUsernames) colorUsernames();
+    if(window.refreshHiddenBadges) refreshHiddenBadges();
+    if(window.applyFilter) applyFilter();
+}
+window.refreshLoginState = refreshLoginState;
+
+
+
+document.addEventListener('DOMContentLoaded', function(){ syncTopbar(); });
+if(document.readyState !== 'loading'){ setTimeout(syncTopbar, 0); }
+
+
+// ===== 登出 =====
+document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var lo = t.closest('#topLogout');
+    if(!lo) return;
+    e.preventDefault();
+    if(!confirm('确定要退出登录吗？')) return;
+    try{
+        localStorage.removeItem('rjoi_user');
+        localStorage.removeItem('rjoi_email');
+        localStorage.removeItem('rjoi_uid');
+    }catch(err){}
+    refreshLoginState();
+    alert('已退出登录');
+}, true);
+
+
+// ===== 权限控制：只有管理员能修改/添加比赛 =====
+function applyPermissions(){
+    var admin = (typeof isAdmin === 'function') ? isAdmin() : false;
+
+    // 添加比赛按钮
+    var addBtn = document.getElementById('cfAdd');
+    if(addBtn){
+        addBtn.style.display = admin ? '' : 'none';
+    }
+
+    // 修改比赛链接
+    document.querySelectorAll('.cc-edit').forEach(function(a){
+        a.style.display = admin ? '' : 'none';
+    });
+}
+window.applyPermissions = applyPermissions;
+
+// 拦截非管理员的编辑操作
+document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var link = t.closest('.cc-edit');
+    if(!link) return;
+    var admin = (typeof isAdmin === 'function') ? isAdmin() : false;
+    if(!admin){
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        alert('只有管理员才能修改比赛');
+        return;
+    }
+}, true);
+
+// 初始 + 登录状态变化时应用
+document.addEventListener('DOMContentLoaded', function(){ setTimeout(function(){ if(window.restoreHiddenStates) restoreHiddenStates(); if(window.refreshLoginState) refreshLoginState(); }, 120); });
+if(document.readyState !== 'loading'){ setTimeout(applyPermissions, 120); }
+
+
+// 保存/清除记住的登录信息
+function saveRemember(user, pass){
+    try{
+        var rem = document.getElementById('loginRemember');
+        if(rem && rem.checked){
+            localStorage.setItem('rjoi_remember_user', user);
+            localStorage.setItem('rjoi_remember_pass', pass);
+        }else{
+            localStorage.removeItem('rjoi_remember_user');
+            localStorage.removeItem('rjoi_remember_pass');
+        }
+    }catch(e){}
+}
+window.saveRemember = saveRemember;
+
+
+// ===== 隐藏比赛的持久化存储 =====
+function getHiddenList(){
+    try{
+        return JSON.parse(localStorage.getItem('rjoi_hidden_cids') || '[]') || [];
+    }catch(e){ return []; }
+}
+
+function setHiddenState(cid, hidden){
+    var list = getHiddenList();
+    var idx = list.indexOf(cid);
+    if(hidden){
+        if(idx < 0) list.push(cid);
+    }else{
+        if(idx >= 0) list.splice(idx, 1);
+    }
+    try{ localStorage.setItem('rjoi_hidden_cids', JSON.stringify(list)); }catch(e){}
+}
+
+// 页面加载时恢复隐藏状态
+function restoreHiddenStates(){
+    var list = getHiddenList();
+    if(!list.length) return;
+    list.forEach(function(cid){
+        var item = document.querySelector('.cl-item[data-cid="' + cid + '"]');
+        if(item){ item.dataset.hidden = '1'; item.classList.add('is-hidden'); }
+    });
+}
+window.restoreHiddenStates = restoreHiddenStates;
+window.getHiddenList = getHiddenList;
+window.setHiddenState = setHiddenState;
+
 // ===== 侧栏折叠 =====
 var sb = document.getElementById('sidebar');
 var sbToggle = document.getElementById('sbToggle');
@@ -3033,8 +3637,15 @@ var cfBtnEl = document.getElementById('cfBtn');
 
 function applyFilter(){
     var kw = cfSearchEl ? cfSearchEl.value.trim().toLowerCase() : '';
+    var admin = (typeof isAdmin === 'function') ? isAdmin() : false;
     var n = 0;
     document.querySelectorAll('.cl-item').forEach(function(it){
+        // 隐藏的比赛：非管理员永远不显示
+        var isHiddenItem = (it.dataset.hidden === '1' || it.classList.contains('is-hidden'));
+        if(isHiddenItem && !admin){
+            it.style.display = 'none';
+            return;
+        }
         var ok = true;
         if(filterState.cat !== 'all' && it.dataset.cat !== filterState.cat) ok = false;
         if(filterState.rule !== 'all' && it.dataset.rule !== filterState.rule) ok = false;
