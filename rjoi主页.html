@@ -454,12 +454,12 @@ a{color:inherit;text-decoration:none}
 .cc-main{position:relative}
 /* 题目页：描述紧贴顶部 */
 #page-problem{padding-top:8px;gap:12px;margin-top:0}
-#page-problem .cc-main{position:relative;padding-top:0;overflow:visible;padding-left:18.78px}
+#page-problem .cc-main{position:relative;padding:0 0 0 18.78px;overflow:visible}
 #page-problem .cc-body{overflow:visible}
-#page-problem .cc-desc-body{padding:24px 20px 14px !important}
+#page-problem .cc-desc-body{padding:24px 20px 16px !important}
 #page-problem .cc-desc-body > :first-child{margin-top:0}
 
-.cc-main .cc-desc-body{padding-top:36px}
+.cc-main .cc-desc-body{padding-top:16px}
 
 
 .cc-title{font-size:19px;font-weight:600;color:#16233a;line-height:1.5;flex:0 1 auto;min-width:0;word-break:break-word}
@@ -2720,19 +2720,14 @@ li.lg-li-h > h6{
 .cl-item.hp-pinned{ background: #fffdf5; }
 
 /* ==================== 题目页右上角：修改题目按钮 ==================== */
-#page-problem .cc-main{
-    position: relative !important;
-    padding-left: 24px !important;
-    padding-top: 22px !important;
-    overflow: visible !important;
-}
+
 #page-problem 
 #page-problem .pp-edit:hover{
     border-bottom-color: #22c3e6;
     text-decoration: none !important;
 }
 /* 描述区不要让按钮遮住标题 */
-#page-problem .cc-main .cc-desc-body{ padding-top: 34px !important; }
+
 
 
 /* ==================== 比赛信息卡片：字号 14px（紧凑） ==================== */
