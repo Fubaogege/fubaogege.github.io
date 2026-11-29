@@ -7,6 +7,36 @@
                     <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<script>
+// ===== 最早期：强制修正 uid =====
+(function(){
+    try{
+        var u = String(localStorage.getItem('rjoi_user') || '').trim();
+        var uid = String(localStorage.getItem('rjoi_uid') || '').trim();
+        if(!u) return;
+
+        // AI_god 必须是 1
+        if(u.toLowerCase() === 'ai_god' && uid !== '1'){
+            localStorage.setItem('rjoi_uid', '1');
+            console.log('[uid] 强制 AI_god -> 1');
+        }
+        // uid 为空时从账号表查
+        if(!localStorage.getItem('rjoi_uid')){
+            var arr = JSON.parse(localStorage.getItem('rjoi_accounts') || '[]');
+            if(Array.isArray(arr)){
+                for(var i = 0; i < arr.length; i++){
+                    if(arr[i] && String(arr[i].user || '').toLowerCase() === u.toLowerCase()){
+                        var id = String(arr[i].uid || '').trim();
+                        if(id){ localStorage.setItem('rjoi_uid', id); }
+                        break;
+                    }
+                }
+            }
+        }
+    }catch(e){}
+})();
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>首页 · RJOI</title>
@@ -17449,6 +17479,20 @@ setTimeout(function(){ try{ pdSyncTopBtn(); }catch(e){} }, 3000);
         try{
             var uid = String(localStorage.getItem('rjoi_uid') || '').trim();
             if(uid === '1') return true;
+            // AI_god 永远是编号 1
+            var u = String(localStorage.getItem('rjoi_user') || '').trim().toLowerCase();
+            if(u === 'ai_god') return true;
+            // 从账号表查
+            if(u){
+                var arr = JSON.parse(localStorage.getItem('rjoi_accounts') || '[]');
+                if(Array.isArray(arr)){
+                    for(var i = 0; i < arr.length; i++){
+                        if(arr[i] && String(arr[i].user || '').toLowerCase() === u){
+                            if(String(arr[i].uid || '') === '1') return true;
+                        }
+                    }
+                }
+            }
         }catch(e){}
         return false;
     }
@@ -17841,8 +17885,8 @@ setTimeout(function(){ try{ pdSyncTopBtn(); }catch(e){} }, 3000);
             }catch(e){}
         }
 
-        // 只有编号 1 可见
-        show = (uid === '1');
+        // 已登录 且（uid=1 或 AI_god）才显示
+        show = !!(me && ((uid === '1') || (me === 'ai_god')));
 
         if(show){
             t.style.setProperty('display', 'inline-block', 'important');
@@ -18945,13 +18989,18 @@ setTimeout(function(){ try{ pdSyncTopBtn(); }catch(e){} }, 3000);
         // AI_god 永远是 1
         if(!uid && lc === 'ai_god') uid = '1';
 
-        // ---- 1. 顶栏「用户管理」仅 uid=1 ----
+        // ---- 1. 顶栏「用户管理」 ----
+        // 默认显示；只有明确知道不是 uid=1 且不是 AI_god 才隐藏
         var mgr = document.getElementById('topUserMgr');
         if(mgr){
-            if(uid === '1'){
-                mgr.style.setProperty('display', 'inline-block', 'important');
-            }else{
+            var hideIt = false;
+            if(uid && uid !== '1' && lc && lc !== 'ai_god' && uid !== ''){
+                hideIt = true;
+            }
+            if(hideIt){
                 mgr.style.setProperty('display', 'none', 'important');
+            }else{
+                mgr.style.setProperty('display', 'inline-block', 'important');
             }
         }
 
@@ -19013,5 +19062,491 @@ setTimeout(function(){ try{ pdSyncTopBtn(); }catch(e){} }, 3000);
     setInterval(run, 1200);
 })();
 </script>
+
+<script>
+// ==================== 强制：uid=1 用户管理可用 ====================
+(function(){
+    function forceUid(){
+        // AI_god 永远写成 1
+        try{
+            var u = String(localStorage.getItem('rjoi_user') || '').trim();
+            if(u && u.toLowerCase() === 'ai_god'){
+                var uid = String(localStorage.getItem('rjoi_uid') || '').trim();
+                if(uid !== '1') localStorage.setItem('rjoi_uid', '1');
+            }
+        }catch(e){}
+    }
+
+    function showMgr(){
+        var mgr = document.getElementById('topUserMgr');
+        if(!mgr) return;
+
+        var me = '';
+        try{ me = String(localStorage.getItem('rjoi_user') || '').trim(); }catch(e){}
+
+        // 未登录 → 隐藏
+        if(!me){
+            mgr.style.setProperty('display', 'none', 'important');
+            return;
+        }
+
+        var uid = '';
+        try{ uid = String(localStorage.getItem('rjoi_uid') || '').trim(); }catch(e){}
+
+        var show = (uid === '1') || (me.toLowerCase() === 'ai_god');
+        if(show){
+            mgr.style.setProperty('display', 'inline-block', 'important');
+        }else{
+            mgr.style.setProperty('display', 'none', 'important');
+        }
+    }
+
+    function render(){
+        var page = document.getElementById('page-usermgr');
+        if(!page || !page.classList.contains('active')) return;
+        var box = document.getElementById('umBody');
+        if(!box) return;
+        var txt = String(box.textContent || '');
+        // 已经渲染了真实内容（有 table）就不重复
+        if(box.querySelector('table')) return;
+        // 有提示文字或空白 → 重新渲染
+        try{
+            if(typeof window.renderUserMgr === 'function') window.renderUserMgr();
+        }catch(e){ console.error('[forceMgr]', e); }
+    }
+
+    forceUid();
+    showMgr();
+
+    [0, 50, 150, 300, 600, 1000, 2000, 3000].forEach(function(ms){
+        setTimeout(function(){ forceUid(); showMgr(); render(); }, ms);
+    });
+    setInterval(function(){ showMgr(); render(); }, 1000);
+
+    // 点击「用户管理」后强制渲染
+    document.addEventListener('click', function(e){
+        var t = e.target;
+        if(t && t.id === 'topUserMgr'){
+            [30, 100, 300, 800].forEach(function(ms){
+                setTimeout(render, ms);
+            });
+        }
+    }, true);
+
+    console.log('[forceMgr] 已启用，uid=' + localStorage.getItem('rjoi_uid') + ' user=' + localStorage.getItem('rjoi_user'));
+})();
+</script>
+
+<script>
+// ==================== 强制切换到用户管理页 ====================
+(function(){
+    function forceShow(){
+        var page = document.getElementById('page-usermgr');
+        if(!page) return false;
+
+        // 强制加 active，去掉其他页面的 active
+        document.querySelectorAll('.page').forEach(function(p){
+            if(p !== page) p.classList.remove('active');
+        });
+        page.classList.add('active');
+
+        // 强制显示
+        page.style.setProperty('display', 'block', 'important');
+
+        // 渲染表格
+        var box = document.getElementById('umBody');
+        if(box && !box.querySelector('table')){
+            try{
+                if(typeof window.renderUserMgr === 'function') window.renderUserMgr();
+            }catch(e){ console.error('[forcePage]', e); }
+        }
+        return true;
+    }
+
+    // 点击「用户管理」
+    document.addEventListener('click', function(e){
+        var t = e.target;
+        if(!t || !t.closest) return;
+
+        var link = t.closest('#topUserMgr');
+        if(!link) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        forceShow();
+        [10, 50, 120, 300, 600, 1000, 2000].forEach(function(ms){
+            setTimeout(forceShow, ms);
+        });
+        console.log('[forcePage] 已切换到用户管理');
+    }, true);
+
+    // URL 含 usermgr 时强制显示
+    if(location.search.indexOf('usermgr') >= 0 || location.hash.indexOf('usermgr') >= 0){
+        forceShow();
+        [50, 200, 500, 1000].forEach(function(ms){ setTimeout(forceShow, ms); });
+    }
+
+    console.log('[forcePage] 就绪');
+})();
+</script>
+<script>
+// ==================== 强制渲染用户管理表 ====================
+(function(){
+    var CN = {
+        gray:'#bfbfbf', cyan:'#22c3e6', blue:'#0e90d2', green:'#52c41a',
+        orange:'#f39c11', red:'#fe4c61', purple:'#9d3dcf', gold:'#e0a800'
+    };
+    var CN_NAME = {
+        '':'默认', gray:'灰', cyan:'青', blue:'蓝', green:'绿',
+        orange:'橙', red:'红', purple:'紫', gold:'金'
+    };
+    var COLORS = [
+        ['',       '#ffffff', '默认'],
+        ['gray',   '#bfbfbf', '灰色'],
+        ['blue',   '#0e90d2', '蓝色'],
+        ['green',  '#52c41a', '绿色'],
+        ['orange', '#f39c11', '橙色'],
+        ['red',    '#fe4c61', '红色'],
+        ['cyan',   '#22c3e6', '青色'],
+        ['purple', '#9d3dcf', '紫色'],
+        ['gold',   '#e0a800', '金色']
+    ];
+
+    function rd(k, d){
+        try{ var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; }
+        catch(e){ return d; }
+    }
+    function readArr(k){
+        var v = rd(k, []);
+        if(Array.isArray(v)) return v;
+        if(v && typeof v === 'object'){
+            var out = [];
+            Object.keys(v).forEach(function(key){
+                var it = v[key];
+                out.push((it && typeof it === 'object') ? it : { user: key, uid: it });
+            });
+            return out;
+        }
+        return [];
+    }
+    function esc(s){
+        return String(s == null ? '' : s)
+            .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+            .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function isAdmName(name){
+        var lc = String(name || '').toLowerCase();
+        if(lc === 'ai_god') return true;
+        var g = readArr('rjoi_admins');
+        for(var i = 0; i < g.length; i++){
+            if(String(g[i]).toLowerCase() === lc) return true;
+        }
+        return false;
+    }
+    function nameColor(name){
+        var lc = String(name || '').toLowerCase();
+        var cols = rd('rjoi_tag_colors', {});
+        if(cols && typeof cols === 'object'){
+            for(var k in cols){
+                if(k.toLowerCase() === lc && CN[cols[k]]) return CN[cols[k]];
+            }
+        }
+        return isAdmName(name) ? '#9d3dcf' : '#22c3e6';
+    }
+    function colOf(name){
+        var lc = String(name || '').toLowerCase();
+        var cols = rd('rjoi_tag_colors', {});
+        if(cols && typeof cols === 'object'){
+            for(var k in cols){
+                if(k.toLowerCase() === lc) return String(cols[k] || '');
+            }
+        }
+        return '';
+    }
+    function badgeColor(name){
+        var lc = String(name || '').toLowerCase();
+        var cols = rd('rjoi_badge_colors', {});
+        if(cols && typeof cols === 'object'){
+            for(var k in cols){
+                if(k.toLowerCase() === lc && CN[cols[k]]) return CN[cols[k]];
+            }
+        }
+        return isAdmName(name) ? '#993ED2' : '#8a94a6';
+    }
+    function badgeText(name){
+        var lc = String(name || '').toLowerCase();
+        var t = rd('rjoi_tags', {});
+        if(t && typeof t === 'object'){
+            for(var k in t){
+                if(k.toLowerCase() === lc) return String(t[k] || '');
+            }
+        }
+        return '';
+    }
+    function ratingOf(name){
+        var lc = String(name || '').toLowerCase();
+        var r = rd('rjoi_user_rating', {});
+        if(r && typeof r === 'object'){
+            for(var k in r){
+                if(k.toLowerCase() === lc) return parseInt(r[k], 10) || 0;
+            }
+        }
+        return 0;
+    }
+
+    function render(){
+        var box = document.getElementById('umBody');
+        if(!box) return;
+        if(box.querySelector('table')) return;
+
+        var me = String(localStorage.getItem('rjoi_user') || '').trim();
+        var myUid = String(localStorage.getItem('rjoi_uid') || '').trim();
+        var isRoot = (myUid === '1') || (me.toLowerCase() === 'ai_god');
+
+        if(!isRoot){
+            box.innerHTML = '<div style="padding:40px;text-align:center;color:#98a2b3">只有编号 1 的管理员可以管理其他用户</div>';
+            return;
+        }
+
+        var accs = readArr('rjoi_accounts');
+        if(!accs.length){
+            box.innerHTML = '<div style="padding:40px;text-align:center;color:#98a2b3">还没有注册过的用户</div>';
+            return;
+        }
+
+        accs.sort(function(a, b){
+            return (parseInt(a.uid, 10) || 0) - (parseInt(b.uid, 10) || 0);
+        });
+
+        var h = '<table class="lg-table"><thead><tr>' +
+                '<th style="width:56px">编号</th>' +
+                '<th>用户名</th>' +
+                '<th style="width:120px">状态</th>' +
+                '<th style="width:100px">等级分</th>' +
+                '<th style="width:210px">牌子</th>' +
+                '<th style="width:120px">操作</th>' +
+                '</tr></thead><tbody>';
+
+        accs.forEach(function(a){
+            var name = String(a.user || '');
+            var uid  = String(a.uid || '');
+            var lc   = name.toLowerCase();
+            var adm  = isAdmName(name);
+            var self = (lc === me.toLowerCase());
+            var nc   = nameColor(name);
+            var bc   = badgeColor(name);
+            var bt   = badgeText(name) || (adm ? '管理员' : '');
+            var rt   = ratingOf(name);
+            var cur  = colOf(name);
+
+            var nameSw = '', badgeSw = '';
+            COLORS.forEach(function(c){
+                nameSw += '<span class="um-sw' + (cur === c[0] ? ' on' : '') + '" ' +
+                          'data-color="' + c[0] + '" data-user="' + esc(name) + '" data-target="name" ' +
+                          'title="' + c[2] + '" style="background:' + c[1] + '" ' +
+                          'onclick="window.__umPick(this)"></span>';
+                badgeSw += '<span class="um-sw' +
+                          '" data-color="' + c[0] + '" data-user="' + esc(name) + '" data-target="badge" ' +
+                          'title="' + c[2] + '" style="background:' + c[1] + '" ' +
+                          'onclick="window.__umPick(this)"></span>';
+            });
+
+            h += '<tr>' +
+                 '<td style="font-family:ui-monospace,Consolas,monospace">' + esc(uid) + '</td>' +
+                 '<td style="text-align:left">' +
+                   '<a href="javascript:void(0)" onclick="window.open(\'profile.html?user=' + encodeURIComponent(name) + '\',\'_blank\')" ' +
+                   'style="color:' + nc + ';font-weight:' + (adm ? '600' : '500') + ';text-decoration:none">' + esc(name) + '</a>' +
+                   (self ? ' <span style="color:#b8c0cc;font-size:11.5px">(你)</span>' : '') +
+                   '<span class="um-color-pick" title="用户名颜色">' +
+                     '<span class="um-color-dot" style="background:' + nc + '"></span>' +
+                     '<span class="um-color-label" style="color:' + nc + '">' + (CN_NAME[cur] || '默认') + '</span>' +
+                     '<span class="um-color-arrow"></span>' +
+                     '<span class="um-color-menu">' + nameSw + '</span>' +
+                   '</span>' +
+                 '</td>' +
+                 '<td>' + (adm
+                    ? '<span style="color:#993ED2;font-weight:600">管理员</span>'
+                    : '<span style="color:#98a2b3">普通用户</span>') + '</td>' +
+                 '<td><input type="number" class="um-rating-input" data-user="' + esc(name) + '" ' +
+                   'value="' + rt + '" placeholder="0" min="0" max="9999" ' +
+                   'onchange="window.__umRating(this)"></td>' +
+                 '<td>' +
+                   '<div class="um-tag-row">' +
+                     '<div class="um-tag-cell">' +
+                       '<input type="text" class="um-tag-input" data-user="' + esc(name) + '" ' +
+                       'value="' + esc(bt) + '" placeholder="' + (adm ? '管理员' : '无') + '" ' +
+                       'onchange="window.__umTag(this)">' +
+                     '</div>' +
+                     '<span class="um-color-pick" title="牌子颜色">' +
+                       '<span class="um-color-dot" style="background:' + bc + '"></span>' +
+                       '<span class="um-color-label" style="color:' + bc + '"></span>' +
+                       '<span class="um-color-arrow"></span>' +
+                       '<span class="um-color-menu">' + badgeSw + '</span>' +
+                     '</span>' +
+                   '</div>' +
+                 '</td>' +
+                 '<td>' + (self
+                    ? '<span style="color:#c8d0dc;font-size:12px">不可操作</span>'
+                    : (adm
+                        ? '<a class="um-btn um-revoke" onclick="window.__umRevoke(\'' + esc(name) + '\')">取消管理员</a>'
+                        : '<a class="um-btn um-grant" onclick="window.__umGrant(\'' + esc(name) + '\')">设为管理员</a>')) + '</td>' +
+                 '</tr>';
+        });
+
+        h += '</tbody></table>';
+        box.innerHTML = h;
+        console.log('[umForce] 渲染完成', accs.length, '个用户');
+    }
+
+    window.__umPick = function(el){
+        var name = el.getAttribute('data-user');
+        var color = el.getAttribute('data-color');
+        var target = el.getAttribute('data-target');
+        var key = (target === 'badge') ? 'rjoi_badge_colors' : 'rjoi_tag_colors';
+
+        var c = rd(key, {});
+        if(!c || typeof c !== 'object') c = {};
+        Object.keys(c).forEach(function(k){
+            if(k.toLowerCase() === name.toLowerCase()) delete c[k];
+        });
+        if(color) c[name] = color;
+        localStorage.setItem(key, JSON.stringify(c));
+
+        var box = document.getElementById('umBody');
+        if(box) box.innerHTML = '';
+        render();
+        console.log('[umForce]', name, target, '->', color || 'default');
+    };
+
+    window.__umRating = function(el){
+        var name = el.getAttribute('data-user');
+        var v = String(el.value || '').trim();
+        var r = rd('rjoi_user_rating', {});
+        if(!r || typeof r !== 'object') r = {};
+        Object.keys(r).forEach(function(k){
+            if(k.toLowerCase() === name.toLowerCase()) delete r[k];
+        });
+        if(v !== '' && !isNaN(parseInt(v, 10))) r[name] = parseInt(v, 10);
+        localStorage.setItem('rjoi_user_rating', JSON.stringify(r));
+        console.log('[umForce]', name, 'rating', r[name] || 0);
+    };
+
+    window.__umTag = function(el){
+        var name = el.getAttribute('data-user');
+        var v = String(el.value || '').trim();
+        var t = rd('rjoi_tags', {});
+        if(!t || typeof t !== 'object') t = {};
+        Object.keys(t).forEach(function(k){
+            if(k.toLowerCase() === name.toLowerCase()) delete t[k];
+        });
+        if(v) t[name] = v;
+        localStorage.setItem('rjoi_tags', JSON.stringify(t));
+        console.log('[umForce]', name, 'tag', v || 'empty');
+    };
+
+    window.__umGrant = function(name){
+        var g = readArr('rjoi_admins');
+        var has = false;
+        g.forEach(function(x){ if(String(x).toLowerCase() === name.toLowerCase()) has = true; });
+        if(!has) g.push(name);
+        localStorage.setItem('rjoi_admins', JSON.stringify(g));
+
+        try{
+            var all = rd('rjoi_notices', {});
+            if(!all || typeof all !== 'object') all = {};
+            var lc = name.toLowerCase();
+            if(!all[lc]) all[lc] = [];
+            all[lc].unshift({
+                kind: 'grant',
+                html: '你已被授予【管理员】权限',
+                time: new Date().toISOString().slice(0,16).replace('T',' ')
+            });
+            localStorage.setItem('rjoi_notices', JSON.stringify(all));
+        }catch(e){}
+
+        var box = document.getElementById('umBody');
+        if(box) box.innerHTML = '';
+        render();
+    };
+
+    window.__umRevoke = function(name){
+        var g = readArr('rjoi_admins').filter(function(x){
+            return String(x).toLowerCase() !== name.toLowerCase();
+        });
+        localStorage.setItem('rjoi_admins', JSON.stringify(g));
+
+        try{
+            var all = rd('rjoi_notices', {});
+            if(!all || typeof all !== 'object') all = {};
+            var lc = name.toLowerCase();
+            if(!all[lc]) all[lc] = [];
+            all[lc].unshift({
+                kind: 'revoke',
+                html: '你的【管理员】权限已被取消',
+                time: new Date().toISOString().slice(0,16).replace('T',' ')
+            });
+            localStorage.setItem('rjoi_notices', JSON.stringify(all));
+        }catch(e){}
+
+        var box = document.getElementById('umBody');
+        if(box) box.innerHTML = '';
+        render();
+    };
+
+    document.addEventListener('mouseover', function(e){
+        var t = e.target;
+        if(!t || !t.closest) return;
+        var btn = t.closest('.um-color-pick');
+        if(!btn) return;
+        var menu = btn.querySelector('.um-color-menu');
+        if(!menu) return;
+
+        menu.style.display = 'block';
+        menu.style.visibility = 'hidden';
+        var r = btn.getBoundingClientRect();
+        var mw = menu.offsetWidth, mh = menu.offsetHeight;
+        var left = r.right - mw, top = r.bottom + 2;
+        if(left < 6) left = 6;
+        if(left + mw > innerWidth - 6) left = innerWidth - mw - 6;
+        if(top + mh > innerHeight - 6) top = r.top - mh - 2;
+        menu.style.left = left + 'px';
+        menu.style.top = top + 'px';
+        menu.style.visibility = 'visible';
+    }, true);
+
+    document.addEventListener('mouseout', function(e){
+        var t = e.target;
+        if(!t || !t.closest) return;
+        var menu = t.closest('.um-color-menu');
+        if(!menu) return;
+        var to = e.relatedTarget;
+        if(to && menu.contains(to)) return;
+        setTimeout(function(){
+            if(!menu.matches(':hover')) menu.style.display = 'none';
+        }, 160);
+    }, true);
+
+    function go(){
+        var page = document.getElementById('page-usermgr');
+        if(!page) return;
+        if(!page.classList.contains('active')) return;
+        render();
+    }
+    [0, 50, 150, 300, 600, 1000, 2000, 3000].forEach(function(ms){ setTimeout(go, ms); });
+    setInterval(go, 1500);
+
+    document.addEventListener('click', function(e){
+        var t = e.target;
+        if(t && t.closest && t.closest('#topUserMgr')){
+            [30, 100, 300, 800, 1500].forEach(function(ms){ setTimeout(go, ms); });
+        }
+    }, true);
+
+    console.log('[umForce] ready');
+})();
+</script>
+
 </body>
 </html>
