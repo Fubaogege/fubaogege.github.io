@@ -680,10 +680,10 @@ input.nc-radio-input,
     white-space:nowrap;transition:.15s;
 }
 /* 登出：悬停红色 */
-#topLogout{ color:#8a94a6 !important; }
+#topLogout{ color:#8a94a6 !important; font-size:12.5px !important; }
 #topLogout:hover{ color:#1a7f43 !important; }
 /* 用户管理：悬停绿色 */
-#topUserMgr{ color:#8a94a6 !important; }
+#topUserMgr{ color:#8a94a6 !important; font-size:12.5px !important; }
 #topUserMgr:hover{ color:#1a7f43 !important; }
 .top-logout:hover{color:#e04b4b}
 
@@ -3519,30 +3519,17 @@ li.lg-li-h > h6{
 /* 菜单：紧贴下方，中间无间隙（否则鼠标移动会丢失 hover） */
 .um-color-menu{
     display: none;
-    position: absolute;
-    top: 100%;
-    right: -1px;              /* 右对齐，向左展开 */
-    left: auto;
-    margin-top: 0;
-    padding: 5px 6px;
+    position: fixed;             /* 脱离父容器，不被表格截断 */
+    padding: 6px 7px;
     background: #fff;
     border: 1px solid #e4eaf2;
-    border-radius: 6px;
-    box-shadow: 0 8px 22px rgba(16,24,40,.14);
-    z-index: 999;
+    border-radius: 7px;
+    box-shadow: 0 10px 28px rgba(16,24,40,.18);
+    z-index: 99999;
     white-space: nowrap;
     line-height: 1;
 }
-/* 用伪元素填充空隙 */
-.um-color-menu::before{
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: -4px;
-    height: 4px;
-}
-.um-color-pick:hover .um-color-menu{ display: block; }
+/* 菜单由 JS 动态定位显示 */
 .um-sw{
     display: inline-block;
     width: 16px;
@@ -3870,7 +3857,7 @@ window.__onKatexReady = function(){
             <svg width="17" height="17" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg>
             <i class="bell-dot" id="bellDot"></i>
         </a>
-        <a class="avatar" title="个人主页" href="profile.html" id="topAvatar" onclick="return window.__goAvatar(event, this)"><img src="avatar.png" alt="头像"></a>
+        <a class="avatar" title="个人主页" href="profile.html" id="topAvatar" onclick="return window.__goAvatar(event, this)"><img id="topAvatarImg" src="avatar.png" alt="头像"></a>
     </div>
 </header>
 
@@ -11882,7 +11869,7 @@ document.addEventListener('click', function(e){
             var list = [];
             var raw = localStorage.getItem('rjoi_accounts');
             if(raw){ try{ list = JSON.parse(raw) || []; }catch(e2){ list = []; } }
-            list.push({ uid: uid, user: user, email: email, pass: rjoiHash(p1), ptest: p1 });
+            list.push({ uid: uid, user: user, email: email, pass: rjoiHash(p1) });
             try{ window.TEST_PASSWORD = p1; }catch(e){}
             localStorage.setItem('rjoi_accounts', JSON.stringify(list));
         }catch(e){}
@@ -15805,11 +15792,8 @@ setTimeout(function(){ try{ pdSyncTopBtn(); }catch(e){} }, 3000);
         var h = '';
         accs.forEach(function(a, i){
             var name = a.user || '';
-            var hasPass = !!a.ptest;
             h += '<div class="lud-item" data-i="' + i + '">' +
                    '<span class="lud-name">' + name + '</span>' +
-                   (hasPass ? '<span class="lud-pw">密码已保存</span>'
-                            : '<span class="lud-nopw">密码需手填</span>') +
                  '</div>';
         });
         drop.innerHTML = h;
@@ -15822,11 +15806,9 @@ setTimeout(function(){ try{ pdSyncTopBtn(); }catch(e){} }, 3000);
                 if(!a) return;
 
                 inp.value = a.user || '';
+                // 不自动填密码，需手动输入
                 var passEl = document.getElementById('loginPass');
-                if(passEl){
-                    // 无论是否有 ptest 都填上（便于快速测试）
-                    passEl.value = a.ptest || (window.TEST_PASSWORD || '123456');
-                }
+                if(passEl) passEl.value = '';
 
                 drop.style.display = 'none';
                 inp.focus();
@@ -15878,14 +15860,1207 @@ setTimeout(function(){ try{ pdSyncTopBtn(); }catch(e){} }, 3000);
         if(!Array.isArray(arr) || !arr.length) return;
 
         var changed = 0;
-        arr.forEach(function(a){
-            if(!a) return;
-            if(!a.ptest){
-                a.ptest = window.TEST_PASSWORD;
-                try{ if(typeof rjoiHash === 'function') a.pass = rjoiHash(window.TEST_PASSWORD); }catch(e){}
-                changed++;
+        
+
+        if(changed){
+            console.log('[fixName] 修正', changed, '个题目名，写回存储');
+            // 写回 localStorage
+            try{ if(typeof window.npSave === 'function') window.npSave(); }catch(e){}
+        }
+        return changed;
+    }
+
+    window.fixProblemNames = run;
+    setTimeout(run, 1000);
+    setTimeout(run, 2400);
+    setTimeout(run, 4200);
+
+    // 监听题库变化，防止再被写坏
+    var _obs = new MutationObserver(function(){
+        if(window.__fixNameTimer) return;
+        window.__fixNameTimer = setTimeout(function(){
+            window.__fixNameTimer = null;
+            try{ run(); }catch(e){}
+        }, 300);
+    });
+    try{
+        var tb = document.getElementById('pTableBody');
+        if(tb) _obs.observe(tb, { childList: true, subtree: true });
+    }catch(e){}
+})();
+
+
+
+// ==================== 比赛题目列表：强制显示「编辑题目」 ====================
+function cpEnsureEditBtn(){
+    var admin = false;
+    try{ admin = (typeof isAdmin === 'function') && isAdmin(); }catch(e){}
+    if(!admin) return;
+
+    // th 列：强制表格单元格显示
+    document.querySelectorAll('.plist-edit-th').forEach(function(th){
+        th.style.setProperty('display', 'table-cell', 'important');
+        th.style.setProperty('visibility', 'visible', 'important');
+        th.style.setProperty('width', 'auto', 'important');
+        th.style.setProperty('opacity', '1', 'important');
+    });
+    // 按钮：强制行内块显示
+    document.querySelectorAll('.cp-edit-btn').forEach(function(a){
+        a.style.setProperty('display', 'inline-block', 'important');
+        a.style.setProperty('visibility', 'visible', 'important');
+        a.style.setProperty('opacity', '1', 'important');
+        a.style.setProperty('font-size', '13.5px', 'important');
+        a.style.setProperty('color', '#22c3e6', 'important');
+        a.style.setProperty('text-decoration', 'none', 'important');
+        a.style.setProperty('white-space', 'nowrap', 'important');
+    });
+}
+window.cpEnsureEditBtn = cpEnsureEditBtn;
+
+// applyPermissions 执行后立即补上
+(function(){
+    if(typeof window.applyPermissions === 'function' && !window.__cpEditPatched){
+        var _oap = window.applyPermissions;
+        window.applyPermissions = function(){
+            var r = _oap.apply(this, arguments);
+            try{ cpEnsureEditBtn(); }catch(e){}
+            return r;
+        };
+        window.__cpEditPatched = true;
+    }
+})();
+
+// 切到比赛页时
+(function(){
+    if(typeof window.rjShowPage === 'function' && !window.__cpEditShowPatched){
+        var _oshow = window.rjShowPage;
+        window.rjShowPage = function(id){
+            var r = _oshow.apply(this, arguments);
+            if(id && id.indexOf('page-contest-') === 0){
+                setTimeout(function(){ try{ cpEnsureEditBtn(); }catch(e){} }, 30);
+                setTimeout(function(){ try{ cpEnsureEditBtn(); }catch(e){} }, 300);
             }
+            return r;
+        };
+        window.__cpEditShowPatched = true;
+    }
+})();
+
+document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    if(t.closest('.cc-tab') || t.closest('[data-page="contests"]')){
+        setTimeout(function(){ try{ cpEnsureEditBtn(); }catch(err){} }, 50);
+        setTimeout(function(){ try{ cpEnsureEditBtn(); }catch(err){} }, 400);
+    }
+}, true);
+
+setTimeout(function(){ try{ cpEnsureEditBtn(); }catch(e){} }, 400);
+setTimeout(function(){ try{ cpEnsureEditBtn(); }catch(e){} }, 1200);
+setTimeout(function(){ try{ cpEnsureEditBtn(); }catch(e){} }, 2500);
+
+
+
+// ==================== MutationObserver：持续保证编辑按钮可见 ====================
+(function(){
+    if(window.__cpEditObserver) return;
+    window.__cpEditObserver = true;
+
+    var pending = false;
+    function schedule(){
+        if(pending) return;
+        pending = true;
+        setTimeout(function(){
+            pending = false;
+            try{ if(typeof cpEnsureEditBtn === 'function') cpEnsureEditBtn(); }catch(e){}
+        }, 30);
+    }
+
+    var obs = new MutationObserver(function(muts){
+        for(var i = 0; i < muts.length; i++){
+            var m = muts[i];
+            if(m.type === 'attributes' && (m.attributeName === 'style' || m.attributeName === 'class')){
+                var t = m.target;
+                if(t && t.classList && (t.classList.contains('plist-edit-th') || t.classList.contains('cp-edit-btn'))){
+                    schedule();
+                    return;
+                }
+            }
+            if(m.type === 'childList' && m.addedNodes && m.addedNodes.length){
+                schedule();
+                return;
+            }
+        }
+    });
+    try{
+        obs.observe(document.body, {
+            childList: true, subtree: true,
+            attributes: true, attributeFilter: ['style', 'class']
         });
+        console.log('[cpEdit] observer started');
+    }catch(e){ console.error('[cpEdit] observe failed', e); }
+
+    // 开机立即跑一次
+    schedule();
+})();
+
+
+
+
+
+
+// 「编辑题目」悬浮按钮已移除（改用题目列表表头里的 cp-edit-btn）
+
+
+
+// ==================== 报名后立即解锁题目列表 ====================
+(function(){
+    // 报名按钮点击后，延时重新判定权限
+    document.addEventListener('click', function(e){
+        var t = e.target;
+        if(!t || !t.closest) return;
+        var btn = t.closest('.btn-signup');
+        if(!btn) return;
+
+        // 报名成功后（按钮变成「修改等级分设置」）重新检查
+        [150, 400, 900, 1600].forEach(function(ms){
+            setTimeout(function(){
+                try{
+                    var pg = btn.closest('.page');
+                    if(!pg) return;
+                    var cid = pg.id.replace('page-', '');
+                    if(typeof window.applyContestAccess === 'function'){
+                        window.applyContestAccess(cid);
+                    }
+                    // 确保题目列表真的解锁了
+                    forceUnlockIfSigned(cid);
+                }catch(err){}
+            }, ms);
+        });
+    }, true);
+
+    function forceUnlockIfSigned(cid){
+        var num = String(cid).replace(/^contest-/, '');
+        var full = 'contest-' + num;
+
+        // 直接读 localStorage 判断是否报名
+        var u = '';
+        try{ u = (localStorage.getItem('rjoi_user') || '').toLowerCase(); }catch(e){}
+        if(!u) return;
+
+        var signed = false;
+        var keys = [
+            'rjoi_signup_' + full + '_' + u,
+            'rjoi_signup_' + num + '_' + u,
+            'rjoi_signup_contest-' + num + '_' + u
+        ];
+        for(var i = 0; i < keys.length; i++){
+            try{
+                var v = JSON.parse(localStorage.getItem(keys[i]) || 'null');
+                if(v && v.signed) { signed = true; break; }
+            }catch(e){}
+        }
+
+        // 管理员也放行
+        var admin = false;
+        try{ admin = (typeof isAdmin === 'function') && isAdmin(); }catch(e){}
+
+        if(!signed && !admin) return;
+
+        // 解锁：把锁屏幕换回真实表格
+        var pane = document.getElementById('tab-probs-' + num);
+        if(!pane) return;
+        var lock = pane.querySelector('.cc-lock');
+        if(!lock) return;   // 已经解锁
+
+        lock.remove();
+        // 重新渲染表格
+        try{
+            if(typeof window.refreshContestProbs === 'function'){
+                window.refreshContestProbs(num);
+            }
+        }catch(e){}
+        console.log('[forceUnlock] unlocked contest', num);
+    }
+    window.forceUnlockIfSigned = forceUnlockIfSigned;
+
+    // 页面加载时也检查一次
+    setTimeout(function(){
+        try{
+            document.querySelectorAll('.page[id^="page-contest-"]').forEach(function(pg){
+                forceUnlockIfSigned(pg.id.replace('page-', ''));
+            });
+        }catch(e){}
+    }, 900);
+    setTimeout(function(){
+        try{
+            document.querySelectorAll('.page[id^="page-contest-"]').forEach(function(pg){
+                forceUnlockIfSigned(pg.id.replace('page-', ''));
+            });
+        }catch(e){}
+    }, 2200);
+})();
+
+
+
+// ==================== 驳回理由：单行自适应高度 ====================
+(function(){
+    function autoGrow(el){
+        if(!el) return;
+        el.style.height = 'auto';
+        var h = Math.min(el.scrollHeight, 96);
+        el.style.height = h + 'px';
+        el.style.overflowY = (el.scrollHeight > 96) ? 'auto' : 'hidden';
+    }
+    function bind(){
+        var el = document.getElementById('pdReasonInput');
+        if(!el || el.__autoBound) return;
+        el.__autoBound = true;
+        el.addEventListener('input', function(){ autoGrow(el); });
+        autoGrow(el);
+        window.__pdReasonEl = el;
+    }
+    window.pdBindReason = bind;
+    setTimeout(bind, 300);
+    setTimeout(bind, 1200);
+    if(typeof window.rjShowPage === 'function' && !window.__pdReasonPatched){
+        var _o = window.rjShowPage;
+        window.rjShowPage = function(id){
+            var r = _o.apply(this, arguments);
+            if(id === 'page-pending') setTimeout(bind, 60);
+            return r;
+        };
+        window.__pdReasonPatched = true;
+    }
+})();
+
+// ==================== 审核所有题解 ====================
+(function(){
+    function collectAllPending(){
+        var out = [];
+        var seen = {};
+
+        // 已处理（通过/驳回）的记录不再出现
+        var handled = {};
+        try{
+            var hAll = JSON.parse(localStorage.getItem('rjoi_handled_solutions') || '{}') || {};
+            Object.keys(hAll).forEach(function(pid){
+                var arr = hAll[pid] || [];
+                if(!Array.isArray(arr)) return;
+                arr.forEach(function(x){
+                    var kk = String(x).split('|R:')[0];
+                    handled[pid + '||' + kk] = 1;
+                    handled[kk] = 1;
+                });
+            });
+        }catch(e){}
+
+        function isHandled(pid, r){
+            if(!r) return false;
+            if(r.status === 'approved' || r.approved) return true;
+            var k1 = (typeof pdRecKey === 'function') ? pdRecKey(r) : '';
+            if(k1 && (handled[pid + '||' + k1] || handled[k1])) return true;
+            var k2 = String(r.user || '') + '|' + String(r.title || '') + '|' + String(r.time || '');
+            if(handled[pid + '||' + k2] || handled[k2]) return true;
+            return false;
+        }
+        // 1) 从 rjoi_submitted_solutions 收集
+        var sub = {};
+        try{ sub = JSON.parse(localStorage.getItem('rjoi_submitted_solutions') || '{}') || {}; }catch(e){}
+        Object.keys(sub).forEach(function(pid){
+            var arr = sub[pid];
+            if(!Array.isArray(arr)) return;
+            arr.forEach(function(r, idx){
+                if(!r) return;
+                if(isHandled(pid, r)) return;
+                // 用唯一 key/id 去重（同标题也能区分）
+                var key = pid + '||' + (r.key || r.id ||
+                          ((r.title || '') + '||' + (r.user || '') + '||' + (r.time || '')));
+                if(seen[key]) return;
+                seen[key] = 1;
+                out.push({
+                    pid: pid, idx: idx,
+                    title: r.title || '无标题',
+                    user: r.user || '-',
+                    time: r.time || r.date || '-',
+                    articleNo: parseInt(r.articleNo, 10) || 0,
+                    raw: r
+                });
+            });
+        });
+        // 2) 从 rjoi_pending_solutions 收集（如果有）
+        var pd = {};
+        try{ pd = JSON.parse(localStorage.getItem('rjoi_pending_solutions') || '{}') || {}; }catch(e){}
+        Object.keys(pd).forEach(function(pid){
+            var arr = pd[pid];
+            if(!Array.isArray(arr)) return;
+            arr.forEach(function(r, idx){
+                if(!r) return;
+                // 用唯一 key/id 去重（同标题也能区分）
+                var key = pid + '||' + (r.key || r.id ||
+                          ((r.title || '') + '||' + (r.user || '') + '||' + (r.time || '')));
+                if(seen[key]) return;
+                seen[key] = 1;
+                out.push({
+                    pid: pid, idx: idx,
+                    title: r.title || '无标题',
+                    user: r.user || '-',
+                    time: r.time || r.date || '-',
+                    articleNo: parseInt(r.articleNo, 10) || 0,
+                    raw: r
+                });
+            });
+        });
+        return out;
+    }
+
+    window.renderAllPending = function(){
+        var box = document.getElementById('pdBody');
+        if(!box) return;
+        var list = collectAllPending();
+        window.__pdCache = { pid: '__all__', list: list, allMode: true };
+
+        var ttl = document.getElementById('pdTitle');
+        if(ttl) ttl.innerHTML = '审核所有题解' +
+            ' <span class="cc-count-inline">共有 ' + list.length + ' 篇待审核</span>';
+
+        if(!list.length){
+            box.innerHTML = '<div class="pd-empty">嗯，没有待审核的题解了</div>';
+            return;
+        }
+
+        var h = '<table class="pd-table"><thead><tr>' +
+                '<th class="pd-col-title">题目</th>' +
+                '<th class="pd-col-title">标题</th>' +
+                '<th class="pd-col-user">作者</th>' +
+                '<th class="pd-col-time">提交时间</th>' +
+                '<th class="pd-col-act">操作</th>' +
+                '</tr></thead><tbody>';
+        list.forEach(function(r, i){
+            var _body2 = String((r.raw && (r.raw.body || r.raw.content)) || r.body || r.content || '').replace(/"/g, '&quot;');
+            h += '<tr class="pd-row pd-row-main" data-body="' + _body2 + '">' +
+                '<td style="font-family:ui-monospace,Consolas,monospace;color:#22c3e6">' + r.pid + '</td>' +
+                '<td class="pd-title">' + r.title + '</td>' +
+                '<td>' + ((typeof userLink === 'function') ? userLink(r.user) : r.user) + '</td>' +
+                '<td style="color:#98a2b3">' + r.time + '</td>' +
+                '<td><div class="pd-acts">' +
+                  '<a href="javascript:void(0)" class="pd-btn pd-enter" onclick="window.pdEnterColumn(this,' + i + ',\'' + String(r.pid || '') + '\')">进入专栏</a>' +
+                  '<a href="javascript:void(0)" class="pd-btn pd-pass" onclick="window.pdAllPass(this,' + i + ',2)">通过</a>' +
+                  '<a href="javascript:void(0)" class="pd-btn pd-top" onclick="window.pdAllPass(this,' + i + ',1)">置顶1</a>' +
+                  '<a href="javascript:void(0)" class="pd-btn pd-top" onclick="window.pdAllPass(this,' + i + ',2)">置顶2</a>' +
+                  '<a href="javascript:void(0)" class="pd-btn pd-top" onclick="window.pdAllPass(this,' + i + ',3)">置顶3</a>' +
+                  '<a href="javascript:void(0)" class="pd-btn pd-reject" onclick="window.pdAllReject(this,' + i + ')">驳回</a>' +
+                '</div></td>' +
+            '</tr>';
+        });
+        h += '</tbody></table>';
+        box.innerHTML = h;
+        try{ if(typeof colorUsernames === 'function') colorUsernames(); }catch(e){}
+    };
+
+    // 全量通过/置顶
+    window.pdAllPass = function(el, i, top){
+        var cache = window.__pdCache || {};
+        var rec = (cache.list || [])[i];
+        if(!rec) return;
+        try{
+            window.currentPid = rec.pid;
+            cache.pid = rec.pid;          // 关键：把 cache.pid 换成真实题号
+            if(typeof window.pdPass === 'function'){
+                window.pdPass(el, i, top);
+            }
+        }catch(e){ console.error(e); }
+    };
+
+    // 全量驳回
+    window.pdAllReject = function(el, i){
+        var cache = window.__pdCache || {};
+        var rec = (cache.list || [])[i];
+        if(!rec) return;
+        try{
+            window.currentPid = rec.pid;
+            cache.pid = rec.pid;
+            if(typeof window.pdReject === 'function'){
+                window.pdReject(el, i);
+            }
+        }catch(e){ console.error(e); }
+        setTimeout(function(){
+            try{ if(typeof window.renderAllPending === 'function') window.renderAllPending(); }catch(e){}
+        }, 200);
+    };
+
+    // 按钮点击
+    document.addEventListener('click', function(e){
+        var t = e.target;
+        if(!t || !t.closest) return;
+        var btn = t.closest('#pdAllBtn');
+        if(!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        try{ window.renderAllPending(); }catch(err){ console.error(err); }
+    }, true);
+})();
+
+
+
+// ==================== 顶栏：审核所有题解（管理员） ====================
+function pdCountAllPending(){
+    var cnt = 0;
+    var seen = {};
+    var handled = {};
+    try{
+        var hAll = JSON.parse(localStorage.getItem('rjoi_handled_solutions') || '{}') || {};
+        Object.keys(hAll).forEach(function(pid){
+            var arr = hAll[pid] || [];
+            if(!Array.isArray(arr)) return;
+            arr.forEach(function(x){
+                var kk = String(x).split('|R:')[0];
+                handled[pid + '||' + kk] = 1;
+                handled[kk] = 1;
+            });
+        });
+    }catch(e){}
+
+    function scan(key){
+        var obj = {};
+        try{ obj = JSON.parse(localStorage.getItem(key) || '{}') || {}; }catch(e){ return; }
+        Object.keys(obj).forEach(function(pid){
+            var arr = obj[pid];
+            if(!Array.isArray(arr)) return;
+            arr.forEach(function(r){
+                if(!r) return;
+                if(r.status === 'approved' || r.approved) return;
+                var k1 = (typeof pdRecKey === 'function') ? pdRecKey(r) : '';
+                if(k1 && (handled[pid + '||' + k1] || handled[k1])) return;
+                var k2 = pid + '||' + (r.key || r.id ||
+                          ((r.title || '') + '||' + (r.user || '') + '||' + (r.time || '')));
+                if(seen[k2]) return;
+                seen[k2] = 1;
+                cnt++;
+            });
+        });
+    }
+    scan('rjoi_submitted_solutions');
+    scan('rjoi_pending_solutions');
+    return cnt;
+}
+window.pdCountAllPending = pdCountAllPending;
+
+function pdSyncTopBtn(){
+    var btn = document.getElementById('topPendingAll');
+    if(!btn) return;
+    var admin = false;
+    try{ admin = (typeof isAdmin === 'function') && isAdmin(); }catch(e){}
+    var n = pdCountAllPending();
+
+    if(admin){
+        btn.style.display = '';
+        btn.innerHTML = '审核所有题解' +
+            (n > 0 ? '<i class="bell-dot" id="pdAllDot"></i>' : '');
+        btn.title = n > 0 ? ('有 ' + n + ' 篇待审核') : '审核所有题解';
+    }else{
+        btn.style.display = 'none';
+    }
+}
+window.pdSyncTopBtn = pdSyncTopBtn;
+
+// 打开全部待审核
+window.goAllPendingPage = function(){
+    var admin = false;
+    try{ admin = (typeof isAdmin === 'function') && isAdmin(); }catch(e){}
+    if(!admin){ alert('没有权限访问'); return; }
+
+    window.__pendingPending = null;
+    window.__pendingAll = true;
+
+    if(typeof pushUrl === 'function') pushUrl('pending');
+    if(typeof rjShowPage === 'function') rjShowPage('page-pending');
+
+    setTimeout(function(){
+        try{
+            if(typeof window.renderAllPending === 'function'){
+                window.renderAllPending();
+            }
+        }catch(e){ console.error(e); }
+        try{ if(typeof window.pdBindReason === 'function') window.pdBindReason(); }catch(e){}
+    }, 60);
+};
+
+// 启动 + 登录状态变化时刷新
+setTimeout(function(){ try{ pdSyncTopBtn(); }catch(e){} }, 500);
+setTimeout(function(){ try{ pdSyncTopBtn(); }catch(e){} }, 1500);
+setTimeout(function(){ try{ pdSyncTopBtn(); }catch(e){} }, 3000);
+
+(function(){
+    if(typeof window.refreshLoginState === 'function' && !window.__pdTopPatched){
+        var _o = window.refreshLoginState;
+        window.refreshLoginState = function(){
+            var r = _o.apply(this, arguments);
+            try{ pdSyncTopBtn(); }catch(e){}
+            return r;
+        };
+        window.__pdTopPatched = true;
+    }
+    if(typeof window.syncTopbar === 'function' && !window.__pdSyncPatched){
+        var _o2 = window.syncTopbar;
+        window.syncTopbar = function(){
+            var r = _o2.apply(this, arguments);
+            try{ pdSyncTopBtn(); }catch(e){}
+            return r;
+        };
+        window.__pdSyncPatched = true;
+    }
+})();
+
+
+
+// ==================== 待审核：点击行展开题解内容 ====================
+(function(){
+    window.pdToggleBody = function(tr){
+        if(!tr) return;
+        var next = tr.nextElementSibling;
+        var isOpen = tr.classList.contains('is-open');
+
+        if(isOpen){
+            tr.classList.remove('is-open');
+            if(next && next.classList.contains('pd-body-row')) next.remove();
+            return;
+        }
+
+        tr.classList.add('is-open');
+        if(next && next.classList.contains('pd-body-row')) return;
+
+        var content = tr.getAttribute('data-body') || '';
+        var cols = tr.querySelectorAll('td').length || 5;
+        var bodyTr = document.createElement('tr');
+        bodyTr.className = 'pd-body-row';
+        var bodyTd = document.createElement('td');
+        bodyTd.colSpan = cols;
+        var box = document.createElement('div');
+        box.className = 'pd-body-box';
+
+        if(content && String(content).trim()){
+            try{
+                box.innerHTML = (typeof mdToHtml === 'function')
+                    ? mdToHtml(String(content))
+                    : '<pre>' + String(content).replace(/</g,'&lt;') + '</pre>';
+            }catch(e){
+                box.innerHTML = '<pre>' + String(content).replace(/</g,'&lt;') + '</pre>';
+            }
+        }else{
+            box.innerHTML = '<span class="pd-body-empty">（这篇题解没有正文内容）</span>';
+        }
+
+        bodyTd.appendChild(box);
+        bodyTr.appendChild(bodyTd);
+        tr.parentNode.insertBefore(bodyTr, tr.nextSibling);
+    };
+
+    // 点击行展开/收起（点操作按钮不触发）
+    document.addEventListener('click', function(e){
+        var t = e.target;
+        if(!t || !t.closest) return;
+
+        // 只排除按钮本身和已展开的内容区
+        if(t.closest('.pd-btn')) return;
+        if(t.closest('.pd-body-row')) return;
+
+        var row = t.closest('.pd-row.pd-row-main');
+        if(!row) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+        if(window.__pdToggling) return;
+        window.__pdToggling = true;
+        setTimeout(function(){ window.__pdToggling = false; }, 100);
+        window.pdToggleBody(row);
+    }, true);
+})();
+
+// ==================== 文章（专栏）：全局编号 1,2,3… ====================
+(function(){
+    function esc(t){
+        return String(t == null ? '' : t)
+            .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // 构建全局文章索引（不区分题目，从 1 开始）
+    window.buildArticleIndex = function(){
+        var out = [];
+        var seen = {};
+
+        function push(pid, r){
+            if(!r) return;
+            var raw = r.raw || r;
+            var title = raw.title || r.title || '';
+            var user  = raw.user  || r.user  || '';
+            var time  = raw.time  || raw.date || r.time || '';
+            var body  = raw.body || raw.content || r.body || r.content || '';
+            // 用唯一 key/id 去重，同标题也能区分
+            var sig = pid + '||' + (raw.key || raw.id || (user + '||' + title + '||' + time));
+            if(seen[sig]) return;
+            seen[sig] = 1;
+            // 正文为空时兜底
+            if(!String(body).trim() && typeof window.findSolutionBody === 'function'){
+                body = window.findSolutionBody(pid, user, title) || '';
+            }
+            out.push({
+                pid: pid, title: title, user: user, time: time,
+                body: body, likes: parseInt(raw.likes, 10) || 0,
+                articleNo: parseInt(raw.articleNo, 10) || 0,
+                approved: !!r.approved, raw: raw
+            });
+        }
+
+        // 1. 已通过
+        try{
+            var ap = JSON.parse(localStorage.getItem('rjoi_approved_solutions') || '{}') || {};
+            Object.keys(ap).forEach(function(pid){
+                (ap[pid] || []).forEach(function(r){ push(pid, Object.assign({}, r, {approved:true})); });
+            });
+        }catch(e){}
+
+        // 2. 已提交（待审核）
+        try{
+            var sb = JSON.parse(localStorage.getItem('rjoi_submitted_solutions') || '{}') || {};
+            Object.keys(sb).forEach(function(pid){
+                (sb[pid] || []).forEach(function(r){ push(pid, r); });
+            });
+        }catch(e){}
+
+        // 3. 待审核存储
+        try{
+            var pd2 = JSON.parse(localStorage.getItem('rjoi_pending_solutions') || '{}') || {};
+            Object.keys(pd2).forEach(function(pid){
+                (pd2[pid] || []).forEach(function(r){ push(pid, r); });
+            });
+        }catch(e){}
+
+        // 优先按 articleNo 排；没有的按时间正序补在后面
+        out.forEach(function(x){
+            x._no = parseInt(x.articleNo, 10) || 0;
+        });
+        out.sort(function(a, b){
+            if(a._no && b._no) return a._no - b._no;
+            if(a._no) return -1;
+            if(b._no) return 1;
+            return String(a.time || '').localeCompare(String(b.time || ''));
+        });
+        return out;
+    };
+
+    // 按全局编号取文章
+    function getArticleByNo(no){
+        var idx = parseInt(no, 10);
+        if(!idx || idx < 1) return null;
+        var all = window.buildArticleIndex();
+        return all[idx - 1] || null;
+    }
+
+    // 从当前页面列表找文章的全局编号
+    window.articleNoOf = function(pid, title, user, time){
+        var all = window.buildArticleIndex();
+        for(var k = 0; k < all.length; k++){
+            var x = all[k];
+            if(String(x.pid) === String(pid)
+               && String(x.title) === String(title)
+               && String(x.user) === String(user)){
+                // 优先用已分配的固定编号
+                if(x.articleNo) return x.articleNo;
+                return k + 1;
+            }
+        }
+        return 0;
+    };
+
+    window.renderArticlePage = function(key){
+        var box = document.getElementById('artBody');
+        var ttl = document.getElementById('artTitle');
+        if(!box) return;
+
+        // key 可能是纯数字（全局编号），也可能是旧格式 pid-N
+        var no = parseInt(key, 10);
+        var rec = null;
+        if(no > 0){
+            rec = getArticleByNo(no);
+        }else{
+            // 兼容旧格式
+            var parts = String(key || '').split('-');
+            var oldIdx = parseInt(parts.pop(), 10) || 1;
+            var oldPid = parts.join('-');
+            var all = window.buildArticleIndex();
+            var same = all.filter(function(x){ return String(x.pid) === oldPid; });
+            rec = same[oldIdx - 1] || null;
+            no = all.indexOf(rec) + 1;
+        }
+
+        if(!rec){
+            box.innerHTML = '<div class="sl-empty">文章不存在或已被删除</div>';
+            if(ttl) ttl.textContent = '专栏';
+            return;
+        }
+
+        var title = rec.title || '(无标题)';
+        var user  = rec.user || '-';
+        var time  = rec.time || '-';
+        var body  = rec.body || '';
+        var pid   = rec.pid || '';
+        var likNo = no;
+        // 正文为空时兜底
+        if(!String(body).trim() && typeof window.findSolutionBody === 'function'){
+            body = window.findSolutionBody(pid, rec.user, rec.title) || '';
+        }
+
+        if(ttl) ttl.textContent = title;
+        document.title = title + ' · RJOI';
+
+        // 点赞状态
+        var li = { count: 0, mine: false };
+        try{
+            var lo = JSON.parse(localStorage.getItem('rjoi_article_likes') || '{}') || {};
+            var la = lo[String(likNo)] || [];
+            var lme = String(localStorage.getItem('rjoi_user') || '').toLowerCase();
+            li = { count: la.length, mine: la.indexOf(lme) >= 0 };
+        }catch(e){}
+
+        var THUMB = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M7 10v10"/><path d="M15 5.5c0-1.4-.9-2.2-2-2.2-1 0-1.6.7-1.8 1.6L10 10v10h8.4a1.8 1.8 0 0 0 1.8-1.5l1-6a1.8 1.8 0 0 0-1.8-2.1H13.5l1.2-3.2c.2-.5.3-1.1.3-1.7z"/></svg>';
+
+        var h = '';
+        h += '<div class="art-head">';
+        h +=   '<div class="art-meta">';
+        h +=     '<span>作者 <b>' + esc(user) + '</b></span>';
+        h +=     '<span>题号 <b>' + esc(pid) + '</b></span>';
+        h +=     '<span>' + esc(time) + '</span>';
+        h +=     '<a href="javascript:void(0)" id="artLikeBtn" class="art-like' + (li.mine ? ' on' : '') + '" ' +
+                 'onclick="window.toggleArticleLike(' + likNo + ')">' + THUMB + '<span>' + li.count + '</span></a>';
+        h +=   '</div>';
+        h += '</div>';
+        h += '<div class="art-body">';
+        if(String(body).trim()){
+            try{
+                h += (typeof mdToHtml === 'function') ? mdToHtml(body) : '<pre>' + esc(body) + '</pre>';
+            }catch(e){
+                h += '<pre>' + esc(body) + '</pre>';
+            }
+        }else{
+            h += '<div style="color:#98a2b3">（这篇题解没有正文内容）</div>';
+        }
+        h += '</div>';
+
+        box.innerHTML = h;
+    };
+
+    window.toggleArticleLike = function(no){
+        var me = '';
+        try{ me = String(localStorage.getItem('rjoi_user') || '').toLowerCase(); }catch(e){}
+        if(!me){ alert('请先登录后再点赞'); return; }
+
+        var o = {};
+        try{ o = JSON.parse(localStorage.getItem('rjoi_article_likes') || '{}') || {}; }catch(e){}
+        var key = String(no);
+        var arr = o[key] || [];
+        var p = arr.indexOf(me);
+        if(p >= 0) arr.splice(p, 1);
+        else arr.push(me);
+        o[key] = arr;
+        try{ localStorage.setItem('rjoi_article_likes', JSON.stringify(o)); }catch(e){}
+
+        var btn = document.getElementById('artLikeBtn');
+        if(btn){
+            btn.className = 'art-like' + (arr.indexOf(me) >= 0 ? ' on' : '');
+            var sp = btn.querySelector('span');
+            if(sp) sp.textContent = arr.length;
+        }
+        // 题解列表里的点赞数也刷新
+        try{
+            if(window.__slCache && typeof window.renderSolutionPage === 'function'){
+                window.renderSolutionPage(window.__slCache.pid);
+            }
+        }catch(e){}
+    };
+
+    window.articleBack = function(){
+        var pid = window.currentPid || '';
+        if(pid && typeof window.goSolutionPage === 'function'){
+            window.goSolutionPage(pid);
+        }else{
+            if(typeof pushUrl === 'function') pushUrl('problems');
+            if(typeof rjShowPage === 'function') rjShowPage('page-problems');
+        }
+    };
+
+    // 题解页点卡片 → 全局编号
+    window.slGotoArticle = function(i){
+        var cache = window.__slCache || {};
+        var pid = cache.pid || window.currentPid || '';
+        var list = cache.list || [];
+        var rec = list[i];
+        if(!rec) return;
+
+        var no = window.articleNoOf(pid, rec.title, rec.user, rec.time);
+        if(!no){
+            var all = window.buildArticleIndex();
+            no = all.length ? 1 : 0;
+        }
+        if(!no) return;
+
+        window.currentPid = pid;
+        if(typeof pushUrl === 'function') pushUrl('article=' + no);
+        if(typeof rjShowPage === 'function') rjShowPage('page-article');
+        window.renderArticlePage(no);
+    };
+
+    // 待审核页点「进入专栏」→ 全局编号
+    window.pdEnterColumn = function(el, i, pidOverride){
+        var cache = window.__pdCache || {};
+        var list = cache.list || [];
+        var rec = list[i];
+        if(!rec) return;
+
+        var raw = rec.raw || rec;
+        var pid = pidOverride || rec.pid || cache.pid || window.currentPid || '';
+        var title = raw.title || rec.title || '';
+        var user  = raw.user  || rec.user  || '';
+        var time  = raw.time  || raw.date || rec.time || '';
+
+        var no = window.articleNoOf(pid, title, user, time);
+        if(!no){
+            // 新建的还没索引到，取最后一个
+            var all = window.buildArticleIndex();
+            no = all.length || 1;
+        }
+
+        window.currentPid = pid;
+        if(typeof pushUrl === 'function') pushUrl('article=' + no);
+        if(typeof rjShowPage === 'function') rjShowPage('page-article');
+        window.renderArticlePage(no);
+    };
+})();
+
+
+
+// ==================== 题解页：点卡片进入专栏 ====================
+(function(){
+    window.slGotoArticle = function(i){
+        var cache = window.__slCache || {};
+        var pid = cache.pid || window.currentPid || '';
+        var list = cache.list || [];
+        var rec = list[i];
+        if(!rec) return;
+
+        var no = (typeof window.articleNoOf === 'function')
+                 ? window.articleNoOf(pid, rec.title, rec.user, rec.time) : 0;
+        if(!no){
+            var all = (typeof window.buildArticleIndex === 'function') ? window.buildArticleIndex() : [];
+            no = all.length || 1;
+        }
+
+        window.currentPid = pid;
+        if(typeof pushUrl === 'function') pushUrl('article=' + no);
+        if(typeof rjShowPage === 'function') rjShowPage('page-article');
+        if(typeof window.renderArticlePage === 'function') window.renderArticlePage(no);
+    };
+
+    // 点题解卡片（不是三角/不是链接）→ 进入专栏
+    document.addEventListener('click', function(e){
+        var t = e.target;
+        if(!t || !t.closest) return;
+
+        // 点三角、点链接、点正文区 → 不跳转
+        if(t.closest('.sl-expand')) return;
+        if(t.closest('.sl-body-content')) return;
+        if(t.closest('a')) return;
+
+        var item = t.closest('.sl-item');
+        if(!item) return;
+
+        var si = parseInt(item.getAttribute('data-si'), 10);
+        if(isNaN(si)) return;
+
+        e.preventDefault();
+        window.slGotoArticle(si);
+    }, true);
+})();
+
+
+
+// ==================== 数据迁移：补回丢失的题解正文 ====================
+(function(){
+    function migrate(){
+        var changed = false;
+        var ap = {}, sb = {}, hd = {};
+        try{ ap = JSON.parse(localStorage.getItem('rjoi_approved_solutions') || '{}') || {}; }catch(e){ return; }
+        try{ sb = JSON.parse(localStorage.getItem('rjoi_submitted_solutions') || '{}') || {}; }catch(e){ sb = {}; }
+        try{ hd = JSON.parse(localStorage.getItem('rjoi_pending_solutions') || '{}') || {}; }catch(e){ hd = {}; }
+
+        // 遍历 approved，body 为空就去其他地方找
+        Object.keys(ap).forEach(function(pid){
+            var arr = ap[pid];
+            if(!Array.isArray(arr)) return;
+            arr.forEach(function(r){
+                if(!r) return;
+                var hasBody = String(r.body || '').trim() || String(r.content || '').trim();
+                if(hasBody) return;
+
+                var wantUser  = String(r.user || '').toLowerCase();
+                var wantTitle = String(r.title || '');
+
+                function match(list){
+                    if(!Array.isArray(list)) return null;
+                    for(var i = 0; i < list.length; i++){
+                        var x = list[i];
+                        if(!x) continue;
+                        var xu = String(x.user || '').toLowerCase();
+                        var xt = String(x.title || '');
+                        if(xu === wantUser && xt === wantTitle){
+                            var b = x.body || x.content || '';
+                            if(String(b).trim()) return b;
+                        }
+                    }
+                    return null;
+                }
+
+                var found = match(sb[pid]) || match(hd[pid]);
+                // 跨题目找
+                if(!found){
+                    var keys2 = Object.keys(sb).concat(Object.keys(hd));
+                    for(var k = 0; k < keys2.length && !found; k++){
+                        var p2 = keys2[k];
+                        found = match(sb[p2]) || match(hd[p2]);
+                    }
+                }
+
+                if(found){
+                    r.body = found;
+                    changed = true;
+                    console.log('[migrate] 补回正文:', pid, r.title);
+                }
+            });
+        });
+
+        if(changed){
+            try{
+                localStorage.setItem('rjoi_approved_solutions', JSON.stringify(ap));
+                console.log('[migrate] 已保存');
+            }catch(e){ console.error(e); }
+        }
+        return changed;
+    }
+    window.migrateSolutionBodies = migrate;
+    setTimeout(function(){ try{ migrate(); }catch(e){} }, 900);
+    setTimeout(function(){ try{ migrate(); }catch(e){} }, 2400);
+})();
+
+
+
+// ==================== 给旧数据分配固定编号 ====================
+(function(){
+    function assignNumbers(){
+        var used = {};
+        var changed = false;
+
+        var stores = ['rjoi_approved_solutions', 'rjoi_submitted_solutions', 'rjoi_pending_solutions'];
+        var data = {};
+
+        stores.forEach(function(k){
+            try{ data[k] = JSON.parse(localStorage.getItem(k) || '{}') || {}; }
+            catch(e){ data[k] = {}; }
+        });
+
+        // 1. 先收集已有编号
+        stores.forEach(function(k){
+            Object.keys(data[k]).forEach(function(pid){
+                (data[k][pid] || []).forEach(function(x){
+                    if(x && x.articleNo) used[parseInt(x.articleNo, 10)] = 1;
+                });
+            });
+        });
+
+        // 2. 把没编号的按时间正序依次分配
+        var noBody = [];
+        stores.forEach(function(k){
+            Object.keys(data[k]).forEach(function(pid){
+                (data[k][pid] || []).forEach(function(x){
+                    if(x && !x.articleNo) noBody.push({ store: k, pid: pid, rec: x });
+                });
+            });
+        });
+        noBody.sort(function(a, b){
+            return String(a.rec.time || '').localeCompare(String(b.rec.time || ''));
+        });
+        noBody.forEach(function(it){
+            var n = 1;
+            while(used[n]) n++;
+            used[n] = 1;
+            it.rec.articleNo = n;
+            changed = true;
+        });
+
+        // 3. 写回
+        if(changed){
+            stores.forEach(function(k){
+                try{ localStorage.setItem(k, JSON.stringify(data[k])); }catch(e){}
+            });
+            console.log('[articleNo] 已为', noBody.length, '篇题解分配固定编号');
+        }
+        return changed;
+    }
+
+    window.assignArticleNumbers = assignNumbers;
+    setTimeout(assignNumbers, 700);
+    setTimeout(assignNumbers, 2000);
+})();
+
+
+
+// ==================== 迁移：给所有题解记录补唯一 key ====================
+(function(){
+    function hashStr(str){
+        var hh = 5381;
+        str = String(str || '');
+        for(var i = 0; i < str.length; i++) hh = ((hh << 5) + hh + str.charCodeAt(i)) | 0;
+        return (hh >>> 0).toString(36);
+    }
+
+    function migrate(){
+        var changed = 0;
+        ['rjoi_submitted_solutions', 'rjoi_approved_solutions', 'rjoi_pending_solutions'].forEach(function(storeKey){
+            var all = {};
+            try{ all = JSON.parse(localStorage.getItem(storeKey) || '{}') || {}; }catch(e){ return; }
+
+            Object.keys(all).forEach(function(pid){
+                var arr = all[pid];
+                if(!Array.isArray(arr)) return;
+
+                var usedKeys = {};
+                // 先收集已有 key
+                arr.forEach(function(r){
+                    if(r && (r.key || r.id)) usedKeys[String(r.key || r.id)] = 1;
+                });
+
+                arr.forEach(function(r, idx){
+                    if(!r) return;
+                    if(r.key || r.id) return;      // 已有就跳过
+
+                    // 生成唯一 key：user|title|time|bodyHash|idx
+                    var base = hashStr(String(r.user||'') + '|' + String(r.title||'') + '|' +
+                                       String(r.time||'') + '|' + String(r.body||r.content||''));
+                    var k = 'mg_' + base + '_' + idx;
+                    var guard = 0;
+                    while(usedKeys[k] && guard < 50){ guard++; k = 'mg_' + base + '_' + idx + '_' + guard; }
+                    usedKeys[k] = 1;
+
+                    r.key = k;
+                    r.id = k;
+                    changed++;
+                });
+            });
+
+            try{ localStorage.setItem(storeKey, JSON.stringify(all)); }catch(e){}
+        });
+
+        if(changed) console.log('[migrateKey] 已为', changed, '条题解补上唯一 key');
+        return changed;
+    }
+
+    window.migrateSolutionKeys = migrate;
+    setTimeout(migrate, 600);
+    setTimeout(migrate, 1800);
+})();
+
+
+
+// ==================== 登录页：已注册账号下拉（方便快速测试） ====================
+(function(){
+    function readAccounts(){
+        try{
+            var arr = JSON.parse(localStorage.getItem('rjoi_accounts') || '[]');
+            return Array.isArray(arr) ? arr : [];
+        }catch(e){ return []; }
+    }
+
+    function buildDrop(){
+        var inp = document.getElementById('loginUser');
+        var drop = document.getElementById('loginUserDrop');
+        if(!inp || !drop) return;
+
+        var accs = readAccounts();
+        if(!accs.length){
+            drop.innerHTML = '<div class="lud-empty">还没有注册过的账号</div>';
+            return;
+        }
+
+        var h = '';
+        accs.forEach(function(a, i){
+            var name = a.user || '';
+            h += '<div class="lud-item" data-i="' + i + '">' +
+                   '<span class="lud-name">' + name + '</span>' +
+                 '</div>';
+        });
+        drop.innerHTML = h;
+
+        drop.querySelectorAll('.lud-item').forEach(function(el){
+            el.addEventListener('mousedown', function(ev){
+                ev.preventDefault();
+                var idx = parseInt(el.getAttribute('data-i'), 10);
+                var a = accs[idx];
+                if(!a) return;
+
+                inp.value = a.user || '';
+                // 不自动填密码，需手动输入
+                var passEl = document.getElementById('loginPass');
+                if(passEl) passEl.value = '';
+
+                drop.style.display = 'none';
+                inp.focus();
+            });
+        });
+    }
+
+    function showDrop(){
+        var drop = document.getElementById('loginUserDrop');
+        if(!drop) return;
+        buildDrop();
+        drop.style.display = 'block';
+    }
+    function hideDrop(){
+        var drop = document.getElementById('loginUserDrop');
+        if(drop) drop.style.display = 'none';
+    }
+
+    window.__loginShowDrop = showDrop;
+
+    document.addEventListener('focusin', function(e){
+        if(e.target && e.target.id === 'loginUser') showDrop();
+    }, true);
+
+    document.addEventListener('click', function(e){
+        var t = e.target;
+        if(!t || !t.closest) return;
+        if(t.closest('#loginUser') || t.closest('#loginUserDrop')) return;
+        hideDrop();
+    }, true);
+
+    document.addEventListener('keydown', function(e){
+        if(e.key === 'Escape') hideDrop();
+    });
+
+    console.log('[login] 账号下拉已就绪');
+})();
+
+
+
+// ==================== 所有账号密码统一为测试密码（一键自动填充用） ====================
+(function(){
+    // 测试密码：可改
+    window.TEST_PASSWORD = '123456';
+
+    function normalizeAccounts(){
+        var arr = [];
+        try{ arr = JSON.parse(localStorage.getItem('rjoi_accounts') || '[]'); }catch(e){ return; }
+        if(!Array.isArray(arr) || !arr.length) return;
+
+        var changed = 0;
         if(changed){
             try{ localStorage.setItem('rjoi_accounts', JSON.stringify(arr)); }catch(e){}
             console.log('[accounts] 已为', changed, '个账号设置测试密码:', window.TEST_PASSWORD);
@@ -15970,14 +17145,46 @@ setTimeout(function(){ try{ pdSyncTopBtn(); }catch(e){} }, 3000);
 
 
 
+
+// ==================== 清理明文密码（只注册 AI_god）====================
+(function(){
+    function clean(){
+        var arr = [];
+        try{ arr = JSON.parse(localStorage.getItem('rjoi_accounts') || '[]'); }catch(e){ return; }
+        if(!Array.isArray(arr) || !arr.length) return;
+
+        var changed = false;
+
+        // 1. 删除所有 ptest（明文密码）
+        arr.forEach(function(a){
+            if(a && a.ptest !== undefined){
+                delete a.ptest;
+                changed = true;
+            }
+        });
+
+        // 2. 只保留 AI_god + 已登记的用户
+        // （不删除 chenbs 等，可能是用户自己注册的）
+
+        if(changed){
+            try{
+                localStorage.setItem('rjoi_accounts', JSON.stringify(arr));
+                console.log('[accounts] 已清理 ptest，仅保留加密密码');
+            }catch(e){}
+        }
+    }
+
+    clean();
+    setTimeout(clean, 500);
+    setTimeout(clean, 2000);
+})();
+
 // ==================== 自动注册默认账号 ====================
 (function(){
     var DEFAULT_PASS = 'yn18162631419';
+    // 只自动注册一个主管理员账号
     var DEFAULT_USERS = [
-        { uid: 1, user: 'AI_god',  email: 'ai_god@rjoi.cn' },
-        { uid: 2, user: 'chenbs',  email: 'chenbs@rjoi.cn' },
-        { uid: 3, user: 'sbno333', email: 'sbno333@rjoi.cn' },
-        { uid: 4, user: 'cjz1234', email: 'cjz1234@rjoi.cn' }
+        { uid: 1, user: 'AI_god', email: 'ai_god@rjoi.cn' }
     ];
 
     function hashPass(str){
@@ -15994,25 +17201,50 @@ setTimeout(function(){ try{ pdSyncTopBtn(); }catch(e){} }, 3000);
         catch(e){ arr = []; }
         if(!Array.isArray(arr)) arr = [];
 
+        // 已有帐号（不区分大小写）
         var existing = {};
         arr.forEach(function(a){ if(a && a.user) existing[String(a.user).toLowerCase()] = 1; });
 
         var added = 0;
+        var fixed = 0;
+
         DEFAULT_USERS.forEach(function(u){
-            if(existing[u.user.toLowerCase()]) return;
+            var lc = u.user.toLowerCase();
+
+            if(existing[lc]){
+                // 已存在：补齐 uid / email / pass
+                for(var i = 0; i < arr.length; i++){
+                    var a = arr[i];
+                    if(a && String(a.user || '').toLowerCase() === lc){
+                        var changed = false;
+                        if(!a.uid){ a.uid = u.uid; changed = true; }
+                        if(!a.email){ a.email = u.email; changed = true; }
+                        if(!a.pass){ a.pass = hashPass(DEFAULT_PASS); changed = true; }
+                        if(changed) fixed++;
+                        break;
+                    }
+                }
+                return;
+            }
+
             arr.push({
                 uid: u.uid,
                 user: u.user,
                 email: u.email,
-                pass: hashPass(DEFAULT_PASS),
-                ptest: DEFAULT_PASS
+                pass: hashPass(DEFAULT_PASS)
             });
+            existing[lc] = 1;
             added++;
         });
 
-        if(added > 0){
+        // 按 uid 排序
+        arr.sort(function(a, b){
+            return (parseInt(a.uid, 10) || 0) - (parseInt(b.uid, 10) || 0);
+        });
+
+        if(added > 0 || fixed > 0){
             try{ localStorage.setItem('rjoi_accounts', JSON.stringify(arr)); }catch(e){}
-            console.log('[accounts] 自动注册', added, '个默认账号');
+            console.log('[accounts] 新增', added, '修补', fixed, '个默认账号');
         }
         return added;
     }
@@ -16265,14 +17497,14 @@ setTimeout(function(){ try{ pdSyncTopBtn(); }catch(e){} }, 3000);
                 if(k.toLowerCase() === String(name).toLowerCase()) return String(t[k] || '');
             }
         }catch(e){}
-        // 默认值：编号 1 的创始管理员填「弱鸡」
+        // 默认值：管理员填「管理员」
         var lc = String(name || '').toLowerCase();
-        if(lc === 'ai_god') return '弱鸡';
+        if(lc === 'ai_god') return '管理员';
         try{
             var accs = readAccounts();
             for(var i = 0; i < accs.length; i++){
                 if(String(accs[i].user || '').toLowerCase() === lc && String(accs[i].uid || '') === '1'){
-                    return '弱鸡';
+                    return '管理员';
                 }
             }
         }catch(e){}
@@ -16554,7 +17786,7 @@ setTimeout(function(){ try{ pdSyncTopBtn(); }catch(e){} }, 3000);
                      '<div class="um-tag-cell">' +
                        '<input type="text" class="um-tag-input" data-user="' + esc(name) + '" ' +
                        'value="' + esc(customTagText(name)) + '" ' +
-                       'placeholder="' + (root ? '弱鸡' : (granted ? '管理员' : '无')) + '" ' +
+                       'placeholder="' + ((root || granted) ? '管理员' : '无') + '" ' +
                        'style="color:' + _badgeBg + ';font-weight:600;" ' +
                        'onchange="window.umSetTag(this.getAttribute(\'data-user\'), this.value)">' +
                      '</div>' +
@@ -16581,17 +17813,50 @@ setTimeout(function(){ try{ pdSyncTopBtn(); }catch(e){} }, 3000);
         setTimeout(function(){ window.renderUserMgr(); }, 30);
     };
 
-    // 顶栏「用户管理」仅 uid=1 可见
+    // 顶栏「用户管理」：编号 1 永远可见
     function syncTopUserMgr(){
         var t = document.getElementById('topUserMgr');
         if(!t) return;
+
+        var show = false;
+        var me = '', uid = '';
+
+        // 1. 直接读 localStorage（最可靠）
         try{
-            t.style.display = isRoot() ? '' : 'none';
+            me  = String(localStorage.getItem('rjoi_user') || '').trim().toLowerCase();
+            uid = String(localStorage.getItem('rjoi_uid')  || '').trim();
         }catch(e){}
+
+        // 2. 从账号表查 AI_god 的 uid
+        if(!uid && me){
+            try{
+                var arr = JSON.parse(localStorage.getItem('rjoi_accounts') || '[]');
+                if(Array.isArray(arr)){
+                    arr.forEach(function(a){
+                        if(a && String(a.user || '').toLowerCase() === me){
+                            uid = String(a.uid || '');
+                        }
+                    });
+                }
+            }catch(e){}
+        }
+
+        // 只有编号 1 可见
+        show = (uid === '1');
+
+        if(show){
+            t.style.setProperty('display', 'inline-block', 'important');
+        }else{
+            t.style.setProperty('display', 'none', 'important');
+        }
+
+        console.log('[topUserMgr]', show ? '显示' : '隐藏',
+                    '| user=' + me, '| uid=' + uid);
     }
-    setTimeout(syncTopUserMgr, 200);
-    setTimeout(syncTopUserMgr, 800);
-    setTimeout(syncTopUserMgr, 2000);
+
+    [50, 100, 200, 300, 500, 800, 1200, 1800, 2500, 3500, 5000].forEach(function(ms){
+        setTimeout(syncTopUserMgr, ms);
+    });
     setInterval(syncTopUserMgr, 1500);
 
     // 在任何用户名旁边注入「授予管理员」按钮（仅 uid=1）
@@ -17433,6 +18698,124 @@ setTimeout(function(){ try{ pdSyncTopBtn(); }catch(e){} }, 3000);
     console.log('[repaint] 全站颜色同步已启动');
 })();
 
+
+
+// ==================== 颜色菜单：fixed 定位，不被截断 ====================
+(function(){
+    var curBtn = null;
+
+    function hide(){
+        document.querySelectorAll('.um-color-menu').forEach(function(m){
+            m.style.display = 'none';
+        });
+        curBtn = null;
+    }
+
+    function show(btn){
+        var menu = btn.querySelector('.um-color-menu');
+        if(!menu) return;
+
+        // 先显示以获取尺寸
+        menu.style.display = 'block';
+        menu.style.visibility = 'hidden';
+
+        var r = btn.getBoundingClientRect();
+        var mw = menu.offsetWidth;
+        var mh = menu.offsetHeight;
+
+        var left = r.right - mw;          // 右对齐
+        var top  = r.bottom + 2;          // 紧贴下方
+
+        // 边界修正
+        if(left < 6) left = 6;
+        if(left + mw > window.innerWidth - 6) left = window.innerWidth - mw - 6;
+
+        // 下面空间不够 → 往上弹
+        if(top + mh > window.innerHeight - 6){
+            top = r.top - mh - 2;
+        }
+
+        menu.style.left = left + 'px';
+        menu.style.top  = top + 'px';
+        menu.style.visibility = 'visible';
+        curBtn = btn;
+    }
+
+    document.addEventListener('mouseover', function(e){
+        var t = e.target;
+        if(!t || !t.closest) return;
+        var btn = t.closest('.um-color-pick');
+        if(btn){
+            if(curBtn !== btn) show(btn);
+            return;
+        }
+        if(t.closest('.um-color-menu')) return;   // 在菜单里不隐藏
+        if(curBtn) hide();
+    }, true);
+
+    document.addEventListener('mouseout', function(e){
+        var t = e.target;
+        if(!t || !t.closest) return;
+        var btn = t.closest('.um-color-pick');
+        if(!btn) return;
+
+        var to = e.relatedTarget;
+        if(!to) { setTimeout(function(){ if(curBtn === btn) hide(); }, 120); return; }
+        if(btn.contains(to)) return;              // 移动到菜单里
+        setTimeout(function(){
+            if(curBtn === btn){
+                var ov = document.querySelector('.um-color-menu:hover');
+                if(!ov) hide();
+            }
+        }, 150);
+    }, true);
+
+    window.addEventListener('scroll', hide, true);
+    document.addEventListener('click', function(e){
+        if(e.target && e.target.closest && e.target.closest('.um-color-pick')) return;
+        hide();
+    }, true);
+
+    console.log('[umColorMenu] fixed 定位菜单已就绪');
+})();
+
+
+
+// ==================== 全站头像同步 ====================
+(function(){
+    function curUser(){
+        try{ return String(localStorage.getItem('rjoi_user') || ''); }catch(e){ return ''; }
+    }
+    function keyOf(u){
+        return 'rjoi_avatar_' + String(u || '').toLowerCase();
+    }
+    function paint(){
+        var u = curUser();
+        var img = document.getElementById('topAvatarImg');
+        if(!img || !u) return;
+        var data = null;
+        try{ data = localStorage.getItem(keyOf(u)); }catch(e){}
+        if(data){
+            if(img.getAttribute('src') !== data) img.src = data;
+        }
+    }
+    paint();
+    setTimeout(paint, 200);
+    setTimeout(paint, 600);
+    setTimeout(paint, 1500);
+    setTimeout(paint, 3000);
+    window.addEventListener('storage', function(e){
+        if(e && e.key && e.key.indexOf('rjoi_avatar_') === 0) paint();
+    });
+    window.addEventListener('focus', paint);
+    document.addEventListener('visibilitychange', function(){
+        if(!document.hidden) paint();
+    });
+    setInterval(paint, 3000);
+    window.__paintTopAvatar = paint;
+    console.log('[topAvatar] 头像同步已就绪');
+})();
+
 </script>
 <script>
 // ===== 题目跳转兜底（主页内）=====
@@ -17518,6 +18901,117 @@ setTimeout(function(){ try{ pdSyncTopBtn(); }catch(e){} }, 3000);
 
 
 
+</script>
+
+<script>
+// ==================== 顶栏：用户名颜色 + 用户管理显示（强制）====================
+(function(){
+    var CN = {
+        gray:'#bfbfbf', cyan:'#22c3e6', blue:'#0e90d2', green:'#52c41a',
+        orange:'#f39c11', red:'#fe4c61', purple:'#9d3dcf', gold:'#e0a800'
+    };
+
+    function rd(k, d){
+        try{ var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; }
+        catch(e){ return d; }
+    }
+    function readArr(k){
+        var v = rd(k, []);
+        if(Array.isArray(v)) return v;
+        if(v && typeof v === 'object'){
+            var out = [];
+            Object.keys(v).forEach(function(key){
+                var it = v[key];
+                out.push((it && typeof it === 'object') ? it : { user: key, uid: it });
+            });
+            return out;
+        }
+        return [];
+    }
+
+    function run(){
+        var me  = String(localStorage.getItem('rjoi_user') || '').trim();
+        var uid = String(localStorage.getItem('rjoi_uid')  || '').trim();
+        var lc  = me.toLowerCase();
+
+        // uid 为空时从账号表查
+        if(!uid && lc){
+            readArr('rjoi_accounts').forEach(function(a){
+                if(a && String(a.user || '').toLowerCase() === lc){
+                    uid = String(a.uid || '').trim();
+                }
+            });
+        }
+        // AI_god 永远是 1
+        if(!uid && lc === 'ai_god') uid = '1';
+
+        // ---- 1. 顶栏「用户管理」仅 uid=1 ----
+        var mgr = document.getElementById('topUserMgr');
+        if(mgr){
+            if(uid === '1'){
+                mgr.style.setProperty('display', 'inline-block', 'important');
+            }else{
+                mgr.style.setProperty('display', 'none', 'important');
+            }
+        }
+
+        // ---- 2. 顶栏用户名颜色 ----
+        if(!lc) return;
+
+        // 判管理员
+        var isAdm = (lc === 'ai_god') || (uid === '1');
+        if(!isAdm){
+            readArr('rjoi_admins').forEach(function(x){
+                if(String(x).toLowerCase() === lc) isAdm = true;
+            });
+        }
+
+        // 取颜色
+        var color = isAdm ? '#9d3dcf' : '#22c3e6';
+        var cols = rd('rjoi_tag_colors', {});
+        if(cols && typeof cols === 'object'){
+            Object.keys(cols).forEach(function(k){
+                if(k.toLowerCase() === lc){
+                    var c = String(cols[k] || '');
+                    if(CN[c]) color = CN[c];
+                }
+            });
+        }
+
+        // 染色：所有可能的顶栏用户名位置
+        var nodes = document.querySelectorAll(
+            '#topUser, .top-user, #topUserName, .top-user a, ' +
+            '.top-bar .top-user, header .top-user, [data-topuser]'
+        );
+        nodes.forEach(function(el){
+            if(!el) return;
+            if(el.tagName === 'A' || el.tagName === 'SPAN'){
+                el.style.setProperty('color', color, 'important');
+            }
+        });
+
+        // 兼容：直接找文字等于用户名的元素
+        document.querySelectorAll('header a, header span').forEach(function(el){
+            if(!el || el.children.length > 0) return;
+            var t = String(el.textContent || '').trim();
+            if(t && t.toLowerCase() === lc){
+                el.style.setProperty('color', color, 'important');
+            }
+        });
+
+        console.log('[topbar] user=' + me + ' uid=' + uid + ' admin=' + isAdm + ' color=' + color);
+    }
+
+    // 尽早 + 多次执行
+    run();
+    if(document.readyState === 'loading'){
+        document.addEventListener('DOMContentLoaded', run);
+    }
+    [0, 30, 80, 150, 300, 500, 800, 1200, 2000, 3000].forEach(function(ms){
+        setTimeout(run, ms);
+    });
+    setInterval(run, 1200);
+})();
 </script>
 </body>
 </html>
