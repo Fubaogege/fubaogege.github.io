@@ -666,14 +666,12 @@ input.nc-radio-input,
 
 
 /* 管理员用户名：紫色 */
-.user-admin{color:#993ED2!important;font-weight:600}
 /* 顶栏用户名 */
 .top-user{
     font-size:13.5px;color:#22272e;text-decoration:none;
     padding:0 4px;white-space:nowrap;
 }
-.top-user.user-admin{color:#993ED2!important;font-weight:600}
-
+.top-user
 
 /* 顶栏登出：纯文字无边框 */
 .top-logout{
@@ -681,6 +679,12 @@ input.nc-radio-input,
     text-decoration:none;padding:0 4px;
     white-space:nowrap;transition:.15s;
 }
+/* 登出：悬停红色 */
+#topLogout{ color:#8a94a6 !important; }
+#topLogout:hover{ color:#1a7f43 !important; }
+/* 用户管理：悬停绿色 */
+#topUserMgr{ color:#8a94a6 !important; }
+#topUserMgr:hover{ color:#1a7f43 !important; }
 .top-logout:hover{color:#e04b4b}
 
 /* 注册页 */
@@ -2329,14 +2333,8 @@ li.lg-li-h > h6{
 }
 
 /* 用户名颜色（全站统一，悬停无下划线） */
-.user-admin{
-    color: #993ED2 !important;
-    font-weight: 600 !important;
-}
-.user-normal{
-    color: #22c3e6 !important;
-    font-weight: 500 !important;
-}
+/* 管理员颜色由 JS 内联控制，不在 CSS 里写死 */
+/* 普通用户颜色由 JS 内联控制 */
 .uname a:hover,
 .pname:hover,
 .rk-uname:hover,
@@ -3100,6 +3098,610 @@ li.lg-li-h > h6{
 .lud-pw{ margin-left: auto; font-size: 11.5px; color: #52c41a; }
 .lud-nopw{ margin-left: auto; font-size: 11.5px; color: #b8c0cc; }
 .lud-empty{ padding: 10px; font-size: 12.5px; color: #98a2b3; text-align: center; }
+
+/* ==================== 题解编辑器：放大 ==================== */
+#page-newsolution .np-editor,
+#page-newsolution .np-preview{
+    min-height: 640px !important;
+    font-size: 14.5px !important;
+    line-height: 1.85 !important;
+}
+#page-newsolution .np-split{
+    grid-template-columns: 1fr 1fr !important;
+    gap: 14px !important;
+}
+#page-newsolution .np-editor{
+    padding: 16px 18px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+#page-newsolution .np-preview{
+    padding: 16px 18px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+/* 题解编辑器占满宽度 */
+#page-newsolution .nc-card{
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+}
+#page-newsolution .ns-editor-wrap{
+    width: 100% !important;
+}
+
+/* ==================== 题解编辑器：强制放大（最高优先级）==================== */
+#page-newsolution .np-editor,
+#page-newsolution .ns-editor-wrap textarea,
+#page-newsolution #nsBody{
+    min-height: 640px !important;
+    height: 640px !important;
+    max-height: 85vh !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    font-size: 14.5px !important;
+    line-height: 1.85 !important;
+    padding: 16px 18px !important;
+    resize: vertical !important;
+}
+#page-newsolution .np-preview,
+#page-newsolution #nsPreview{
+    min-height: 640px !important;
+    height: 640px !important;
+    max-height: 85vh !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 16px 18px !important;
+    overflow: auto !important;
+}
+#page-newsolution .np-split{
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 14px !important;
+    align-items: stretch !important;
+}
+#page-newsolution .ns-editor-wrap{
+    width: 100% !important;
+}
+#page-newsolution .nc-card{
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+}
+
+/* 用户管理 */
+.um-btn{
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 5px;
+    font-size: 12.5px;
+    text-decoration: none !important;
+    transition: .15s;
+}
+.um-grant{ background:#e8f7fe !important; color:#12a8c9 !important; }
+.um-grant:hover{ background:#22c3e6 !important; color:#fff !important; }
+.um-revoke{ background:#fdeaea !important; color:#d92020 !important; }
+.um-revoke:hover{ background:#d92020 !important; color:#fff !important; }
+/* 个人主页 */
+.mp-card{ padding: 0; overflow: hidden; }
+.mp-head{ display:flex; align-items:center; gap:18px; padding:24px 26px; border-bottom:1px solid #f2f5f9; flex-wrap:wrap; }
+.mp-avatar{ width:64px; height:64px; border-radius:50%; border:1px solid #eef1f6; flex:none; }
+.mp-info{ flex:1; min-width:0; }
+.mp-name{ font-size:20px; font-weight:700; color:#16233a; margin-bottom:6px; }
+.mp-meta{ display:flex; gap:12px; align-items:center; font-size:13px; color:#8a94a3; }
+.mp-admin{ color:#993ED2; font-weight:600; }
+.mp-normal{ color:#98a2b3; }
+.mp-actions{ flex:none; }
+.mp-stats{ display:grid; grid-template-columns:repeat(4,1fr); border-bottom:1px solid #f2f5f9; }
+.mp-stat{ padding:18px 10px; text-align:center; border-right:1px solid #f7f9fc; }
+.mp-stat:last-child{ border-right:none; }
+.mp-stat b{ display:block; font-size:22px; font-weight:700; color:#22c3e6; margin-bottom:4px; }
+.mp-stat span{ font-size:12.5px; color:#98a2b3; }
+.mp-sec{ padding:16px 26px 24px; }
+.mp-sec-title{ font-size:14px; font-weight:600; color:#16233a; margin-bottom:12px; }
+.mp-sol{ display:flex; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid #f7f9fc; font-size:13.5px; }
+.mp-sol:last-child{ border-bottom:none; }
+.mp-sol-pid{ color:#22c3e6; font-family:ui-monospace,Consolas,monospace; font-size:12.5px; flex:none; }
+.mp-sol-title{ flex:1; color:#16233a; }
+.mp-sol-time{ color:#b8c0cc; font-size:12px; flex:none; }
+
+/* ==================== 待审核页：驳回理由输入框强制可见 ==================== */
+#page-pending .cc-head-top{
+    min-height: 56px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 14px !important;
+    flex-wrap: nowrap !important;
+}
+#page-pending .cc-title{
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+}
+#page-pending .pd-head-acts{
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    flex-wrap: nowrap !important;
+    flex: 0 0 auto !important;
+    margin-left: auto !important;
+}
+#page-pending #pdReasonInput{
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 240px !important;
+    min-width: 240px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 96px !important;
+    padding: 6px 11px !important;
+    border: 1px solid #dbe2ec !important;
+    border-radius: 6px !important;
+    background: #fff !important;
+    font-family: inherit !important;
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+    color: #22272e !important;
+    box-sizing: border-box !important;
+    resize: none !important;
+    outline: none !important;
+    overflow-y: hidden !important;
+}
+#page-pending #pdReasonInput::placeholder{
+    color: #b8c0cc !important;
+    font-size: 12.5px !important;
+}
+#page-pending #pdReasonInput:focus{
+    border-color: #22c3e6 !important;
+    box-shadow: 0 0 0 2px rgba(34,195,230,.1) !important;
+}
+
+/* 用户管理：搜索 + 轻量表格 */
+.um-toolbar{
+    padding: 14px 18px 10px;
+    border-bottom: 1px solid #f4f7fb;
+}
+.um-search{
+    width: 260px;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid #e4eaf2;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    color: #22272e;
+    background: #fafbfd;
+    outline: none;
+    transition: .15s;
+    box-sizing: border-box;
+}
+.um-search:focus{
+    border-color: #22c3e6;
+    background: #fff;
+    box-shadow: 0 0 0 2px rgba(34,195,230,.08);
+}
+.um-search::placeholder{ color: #b8c0cc; }
+
+/* 表格：无边框，表头虚化 */
+#page-usermgr .lg-table,
+#page-usermgr .lg-table th,
+#page-usermgr .lg-table td{
+    border: none !important;
+}
+#page-usermgr .lg-table{
+    border: none !important;
+}
+#page-usermgr .lg-table thead th{
+    background: transparent !important;
+    color: #b0bccd !important;
+    font-weight: 500 !important;
+    font-size: 12px !important;
+    padding: 10px 14px !important;
+    border-bottom: 1px solid #f4f7fb !important;
+    text-align: left !important;
+}
+#page-usermgr .lg-table tbody td{
+    padding: 11px 14px !important;
+    font-size: 13px !important;
+    border-bottom: 1px solid #f8fafd !important;
+    text-align: left !important;
+    color: #4a5a70 !important;
+}
+#page-usermgr .lg-table tbody tr:last-child td{
+    border-bottom: none !important;
+}
+#page-usermgr .lg-table tbody tr:hover{
+    background: #fafcff;
+}
+#page-usermgr .um-btn{
+    font-size: 12px !important;
+    padding: 3px 10px !important;
+}
+
+/* 用户管理：顶栏搜索框 */
+.um-head-acts{
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    flex-wrap: nowrap !important;
+}
+#page-usermgr .um-search{
+    width: 220px;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid #e4eaf2;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    color: #22272e;
+    background: #fafbfd;
+    outline: none;
+    transition: .15s;
+    box-sizing: border-box;
+}
+#page-usermgr .um-search:focus{
+    border-color: #22c3e6;
+    background: #fff;
+    box-shadow: 0 0 0 2px rgba(34,195,230,.08);
+}
+#page-usermgr .um-search::placeholder{ color: #b8c0cc; }
+
+/* 牌子输入框 */
+.um-tag-input{
+    width: 90px;
+    height: 26px;
+    padding: 0 8px;
+    border: 1px solid #e8eef6;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 12px;
+    color: #22272e;
+    background: #fafbfd;
+    outline: none;
+    transition: .15s;
+    box-sizing: border-box;
+}
+.um-tag-input:focus{
+    border-color: #993ED2;
+    background: #fff;
+    box-shadow: 0 0 0 2px rgba(153,62,210,.08);
+}
+.um-tag-input::placeholder{ color: #c8d0dc; }
+
+/* 用户管理：理由输入框 */
+#page-usermgr .um-reason-input{
+    width: 200px;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid #e4eaf2;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    color: #22272e;
+    background: #fafbfd;
+    outline: none;
+    transition: .15s;
+    box-sizing: border-box;
+}
+#page-usermgr .um-reason-input:focus{
+    border-color: #22c3e6;
+    background: #fff;
+    box-shadow: 0 0 0 2px rgba(34,195,230,.08);
+}
+#page-usermgr .um-reason-input::placeholder{ color: #b8c0cc; }
+
+/* 通知：授予管理员（金色） */
+.nt-grant .nt-head{
+    color: #b8860b !important;
+    font-weight: 600 !important;
+}
+.nt-grant .nt-reason{
+    background: #fffbf0 !important;
+    border-left-color: #f0d68a !important;
+    color: #8a6d2a !important;
+}
+/* 通知：取消管理员（绿色） */
+.nt-revoke .nt-head{
+    color: #1a7f43 !important;
+    font-weight: 600 !important;
+}
+.nt-revoke .nt-reason{
+    background: #f2fbf6 !important;
+    border-left-color: #a8e0c0 !important;
+    color: #2a6b45 !important;
+}
+
+/* 用户管理：牌子 */
+.um-tag-cell{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.um-tag-color{
+    width: 62px;
+    height: 26px;
+    padding: 0 4px;
+    border: 1px solid #e8eef6;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 12px;
+    color: #5b6573;
+    background: #fafbfd;
+    outline: none;
+    cursor: pointer;
+    transition: .15s;
+    box-sizing: border-box;
+}
+.um-tag-color:focus{
+    border-color: #993ED2;
+    background: #fff;
+}
+/* 颜色选项微提示 */
+.um-tag-color option[value="gray"]{ color: #bfbfbf; }
+.um-tag-color option[value="blue"]{ color: #0e90d2; }
+.um-tag-color option[value="green"]{ color: #52c41a; }
+.um-tag-color option[value="orange"]{ color: #f39c11; }
+.um-tag-color option[value="red"]{ color: #fe4c61; }
+.um-tag-color option[value="purple"]{ color: #9d3dcf; }
+
+/* 用户名单元格：用户名 + 颜色下拉 */
+.um-name-cell{
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: nowrap;
+}
+.um-name-color{
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 1px solid #e8eef6;
+    border-radius: 4px;
+    font-size: 10px;
+    color: #8a94a6;
+    background: #fafbfd;
+    outline: none;
+    cursor: pointer;
+    transition: .15s;
+    box-sizing: border-box;
+    appearance: none;
+    -webkit-appearance: none;
+    text-align: center;
+    line-height: 18px;
+    flex: none;
+}
+.um-name-color:hover{
+    border-color: #22c3e6;
+    background: #fff;
+}
+.um-name-color:focus{
+    border-color: #22c3e6;
+    box-shadow: 0 0 0 2px rgba(34,195,230,.1);
+}
+
+/* 用户名颜色选择器（自定义） */
+.um-color-pick{
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 4px;
+    border: 1px solid #e8eef6;
+    border-radius: 4px;
+    background: #fafbfd;
+    cursor: pointer;
+    transition: border-color .15s;
+    vertical-align: middle;
+}
+.um-color-pick:hover{
+    border-color: #22c3e6;
+    background: #fff;
+}
+.um-color-dot{
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    flex: none;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    border: 1px solid rgba(0,0,0,.08);
+    box-sizing: border-box;
+}
+.um-color-arrow{
+    width: 0;height: 0;
+    border-left: 3.5px solid transparent;
+    border-right: 3.5px solid transparent;
+    border-top: 4.5px solid #98a2b3;
+    flex: none;
+    margin-top: 1px;
+}
+/* 菜单：紧贴下方，中间无间隙（否则鼠标移动会丢失 hover） */
+.um-color-menu{
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: -1px;              /* 右对齐，向左展开 */
+    left: auto;
+    margin-top: 0;
+    padding: 5px 6px;
+    background: #fff;
+    border: 1px solid #e4eaf2;
+    border-radius: 6px;
+    box-shadow: 0 8px 22px rgba(16,24,40,.14);
+    z-index: 999;
+    white-space: nowrap;
+    line-height: 1;
+}
+/* 用伪元素填充空隙 */
+.um-color-menu::before{
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -4px;
+    height: 4px;
+}
+.um-color-pick:hover .um-color-menu{ display: block; }
+.um-sw{
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    margin: 0 1.5px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: .12s;
+    vertical-align: middle;
+}
+.um-sw:hover{
+    transform: scale(1.15);
+    border-color: rgba(0,0,0,.15);
+}
+.um-sw.on{
+    border-color: #22c3e6;
+    box-shadow: 0 0 0 1px #22c3e6;
+}
+
+/* 等级分输入框 */
+.um-rating-input{
+    width: 72px;
+    height: 26px;
+    padding: 0 8px;
+    border: 1px solid #e8eef6;
+    border-radius: 4px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 12.5px;
+    color: #22272e;
+    background: #fafbfd;
+    outline: none;
+    transition: .15s;
+    box-sizing: border-box;
+    text-align: center;
+}
+.um-rating-input:focus{
+    border-color: #22c3e6;
+    background: #fff;
+    box-shadow: 0 0 0 2px rgba(34,195,230,.08);
+}
+.um-rating-input::placeholder{ color: #c8d0dc; }
+
+/* 牌子单元格：输入框 + 倒三角，无间隙 */
+.um-tag-cell{
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    border: 1px solid #e8eef6;
+    border-radius: 4px;
+    background: #fafbfd;
+    overflow: hidden;
+    transition: border-color .15s;
+}
+.um-tag-cell:hover{ border-color: #22c3e6; }
+.um-tag-cell:focus-within{ border-color: #22c3e6; background: #fff; }
+.um-tag-input{
+    width: 84px;
+    height: 26px;
+    padding: 0 8px;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    font-family: inherit;
+    font-size: 12px;
+    color: #22272e;
+    outline: none;
+    box-sizing: border-box;
+}
+.um-tag-input::placeholder{ color: #c8d0dc; }
+.um-tag-arrow{
+    flex: none;
+    margin: 0 6px 0 0;
+}
+
+/* 牌子行：输入框 + 颜色选择器 */
+.um-tag-row{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.um-tag-cell{
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #e8eef6;
+    border-radius: 4px;
+    background: #fafbfd;
+    overflow: hidden;
+    transition: border-color .15s;
+}
+.um-tag-cell:hover,
+.um-tag-cell:focus-within{ border-color: #22c3e6; background: #fff; }
+.um-tag-input{
+    width: 80px;
+    height: 26px;
+    padding: 0 8px;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    font-family: inherit;
+    font-size: 12px;
+    color: #22272e;
+    outline: none;
+    box-sizing: border-box;
+}
+.um-tag-input::placeholder{ color: #c8d0dc; }
+
+/* 通知：用户名颜色修改（蓝紫） */
+.nt-color .nt-head{
+    color: #6b4ca8 !important;
+    font-weight: 600 !important;
+}
+.nt-color .nt-reason{
+    background: #f7f4ff !important;
+    border-left-color: #c9b8e8 !important;
+    color: #5a4a80 !important;
+}
+
+/* 用户名旁的颜色选择器 */
+.um-name-pick{
+    margin-left: 6px;
+    padding: 0 3px;
+    border-color: transparent;
+    background: transparent;
+}
+.um-name-pick:hover{
+    border-color: #22c3e6;
+    background: #fff;
+}
+.um-name-pick .um-color-dot{
+    width: 9px;
+    height: 9px;
+}
+.um-name-pick .um-color-arrow{
+    border-top-width: 4px;
+    border-left-width: 3px;
+    border-right-width: 3px;
+}
+
+.um-color-label{
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    margin: 0 1px;
+}
+
+/* 默认（白色）色块加边框 */
+.um-sw[data-color=""]{
+    border-color: #d8dee7 !important;
+    background: #fff !important;
+}
+.um-sw[data-color=""].on{
+    border-color: #22c3e6 !important;
+    box-shadow: 0 0 0 1px #22c3e6;
+}
+.um-color-dot[style*="255, 255, 255"]{
+    border: 1px solid #d8dee7 !important;
+}
 </style>
 <script>
 /* ===== KaTeX 内联（不依赖 CDN，离线可用） ===== */
@@ -3259,6 +3861,7 @@ window.__onKatexReady = function(){
     <a class="brand" href="javascript:void(0)" id="brandHome" title="返回首页"><span class="brand-dot"></span>RJOI</a>
     <div class="top-right">
         <a href="javascript:void(0)" class="top-logout" id="topPendingAll" style="display:none" title="审核所有待审核题解" onclick="window.goAllPendingPage()">审核所有题解<i class="bell-dot" id="pdAllDot" style="display:none"></i></a>
+        <a href="javascript:void(0)" class="top-logout" id="topUserMgr" style="display:none" title="管理用户权限" onclick="window.goUserMgrPage()">用户管理</a>
         <a href="/login" class="top-logout" id="topLogin" data-page="login">登录</a>
         <a href="/register" class="top-logout" id="topReg" data-page="register">注册</a>
         <a href="#" class="top-logout" id="topLogout" style="display:none">登出</a>
@@ -3267,7 +3870,7 @@ window.__onKatexReady = function(){
             <svg width="17" height="17" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg>
             <i class="bell-dot" id="bellDot"></i>
         </a>
-        <a class="avatar" title="个人主页" href="profile.html" target="_blank" rel="noopener"><img src="avatar.png" alt="头像"></a>
+        <a class="avatar" title="个人主页" href="profile.html" id="topAvatar" onclick="return window.__goAvatar(event, this)"><img src="avatar.png" alt="头像"></a>
     </div>
 </header>
 
@@ -4541,6 +5144,37 @@ window.__onKatexReady = function(){
         </div>
 
         <!-- ============ 通知 ============ -->
+
+        <!-- ============ 用户管理（仅编号 1 可见）============ -->
+<!-- ============ 个人主页 ============ -->
+        <div class="page" id="page-myprofile">
+            <section class="card ccontest-head">
+                <div class="cc-head-top">
+                    <h2 class="cc-title">个人主页</h2>
+                    <div class="cc-actions">
+                        <a href="javascript:void(0)" class="pp-act-btn" onclick="window.gh()">返回首页</a>
+                    </div>
+                </div>
+            </section>
+            <div class="card mp-card" id="mpBody"></div>
+        </div>
+
+                <div class="page" id="page-usermgr">
+            <section class="card ccontest-head">
+                <div class="cc-head-top">
+                    <h2 class="cc-title">用户管理</h2>
+                    <div class="cc-actions um-head-acts">
+                        <input type="text" id="umSearch" class="um-search" placeholder="搜索编号或用户名...">
+                        <input type="text" id="umReason" class="um-reason-input" placeholder="填写理由（可选）">
+                        <a href="javascript:void(0)" class="pp-act-btn" onclick="window.goHomePage()">返回首页</a>
+                    </div>
+                </div>
+            </section>
+            <div class="card sl-card">
+                <div class="sl-body" id="umBody"></div>
+            </div>
+        </div>
+
         <div class="page" id="page-notice">
             <section class="card ccontest-head">
                 <div class="cc-head-top">
@@ -4748,6 +5382,24 @@ window.__onKatexReady = function(){
 
 
 <script>
+// ==================== 头像点击：终极兜底 ====================
+window.__goAvatar = function(ev, el){
+    try{ if(ev){ ev.preventDefault(); ev.stopPropagation(); } }catch(e){}
+    var u = '';
+    try{ u = localStorage.getItem('rjoi_user') || ''; }catch(e){}
+
+    // 首选：本页内切换到个人主页
+    if(typeof window.goMyProfile === 'function'){
+        try{ window.goMyProfile(u); return false; }catch(e){}
+    }
+
+    var base = String(location.href).split('?')[0].split('#')[0];
+    base = base.replace(/[^\/]*$/, '');
+    location.href = base + 'profile.html' + (u ? ('?user=' + encodeURIComponent(u)) : '');
+    return false;
+};
+
+
 // 题解卡片点赞数（优先用 rjoi_article_likes）
 window.slLikeCount = function(i, rec){
     try{
@@ -4843,7 +5495,9 @@ window.goUserProfile = function(username){
     var u = String(username || '').trim();
     if(!u) return;
     // profile.html?u=xxx
-    var url = 'profile.html?user=' + encodeURIComponent(u);
+    // 用绝对路径，避免相对路径被 base 标签影响
+    var base = String(location.href).split('?')[0].split('#')[0].replace(/[^\/]*$/, '');
+    var url = base + 'profile.html?user=' + encodeURIComponent(u);
     try{
         window.location.href = url;
     }catch(e){
@@ -7956,7 +8610,12 @@ function renderNoticePage(){
     }
     var h = '';
     list.forEach(function(n){
-        var cls = n.kind === 'pass' ? 'nt-pass' : (n.kind === 'fail' ? 'nt-fail' : 'nt-sys');
+        var cls = 'nt-sys';
+        if(n.kind === 'pass') cls = 'nt-pass';
+        else if(n.kind === 'fail') cls = 'nt-fail';
+        else if(n.kind === 'grant') cls = 'nt-grant';
+        else if(n.kind === 'revoke') cls = 'nt-revoke';
+        else if(n.kind === 'color') cls = 'nt-color';
         h += '<div class="nt-item ' + cls + '">' +
              '<div class="nt-head">' + (n.html || '') + '</div>';
         if(n.reason){
@@ -8131,10 +8790,32 @@ window.applyLikeState = applyLikeState;
 function userLink(name){
     var n = String(name || '');
     if(!n) return '';
-    var color = (n.toLowerCase() === 'AI_god'.toLowerCase()) ? '#993ED2' : '#22c3e6';
-    return '<a class="user-link" href="profile.html?user=' + encodeURIComponent(n) + '"' +
+
+    // 判定是否管理员（创始 + 被授权）
+    var lc = n.toLowerCase();
+    var isAdmin = (lc === 'ai_god');
+    if(!isAdmin){
+        try{
+            var g = JSON.parse(localStorage.getItem('rjoi_admins') || '[]');
+            if(Array.isArray(g)){
+                for(var i = 0; i < g.length; i++){
+                    if(String(g[i]).toLowerCase() === lc){ isAdmin = true; break; }
+                }
+            }
+        }catch(e){}
+    }
+
+    var color  = (typeof window.rjNameColor === 'function')
+                 ? window.rjNameColor(n)
+                 : ((typeof window.rjUserColor === 'function')
+                    ? window.rjUserColor(n)
+                    : (isAdmin ? '#9d3dcf' : '#22c3e6'));
+    var weight = isAdmin ? '600' : '500';
+
+    return '<a class="user-link' + (isAdmin ? ' user-admin' : '') + '" ' +
+           'href="profile.html?user=' + encodeURIComponent(n) + '"' +
            ' target="_blank" rel="noopener"' +
-           ' style="color:' + color + ';font-weight:500;text-decoration:none;cursor:pointer">' + n + '</a>';
+           ' style="color:' + color + ';font-weight:' + weight + ';text-decoration:none;cursor:pointer">' + n + '</a>';
 }
 window.userLink = userLink;
 
@@ -10431,6 +11112,9 @@ function applyRoute(push){
             window.__pendingSolutionAid = _aidM ? parseInt(_aidM[1], 10) : 0;
             pageId = 'page-solution';
         }
+        else if(q === 'usermgr' || q.indexOf('usermgr&') === 0){
+            pageId = 'page-usermgr';
+        }
         else if(q === 'pending' || q.indexOf('pending=') === 0 || q.indexOf('pending&') === 0){
             var _pv = q.replace(/^pending=?/, '').split('&')[0];
             window.__pendingPending = _pv ? decodeURIComponent(_pv) : '';
@@ -11242,10 +11926,20 @@ function isAdmin(){
     try{
         var uid = String(localStorage.getItem('rjoi_uid') || '').trim();
         var u   = String(localStorage.getItem('rjoi_user') || '').trim();
+        // 编号 1 永远是管理员
         if(uid === '1') return true;
-        // 字面量直接判定，不依赖 ADMIN_NAME
+        // 字面量直接判定
         if(u && u.toLowerCase() === 'ai_god') return true;
         if(u && ADMIN_NAME && u.toLowerCase() === String(ADMIN_NAME).toLowerCase()) return true;
+        // 被授权的管理员列表
+        try{
+            var granted = JSON.parse(localStorage.getItem('rjoi_admins') || '[]');
+            if(Array.isArray(granted) && u){
+                for(var i = 0; i < granted.length; i++){
+                    if(String(granted[i]).toLowerCase() === u.toLowerCase()) return true;
+                }
+            }
+        }catch(e2){}
         return false;
     }catch(e){ return false; }
 }
@@ -11254,22 +11948,59 @@ window.isAdmin = isAdmin;
 // 给所有用户名链接上色
 function colorUsernames(){
     var adminName = String(ADMIN_NAME || 'AI_god').toLowerCase();
-    // 注意：.pname 在 profile.html 里是用户名，但在 index.html 不存在
-    // 题库题目名的类是 .pt-c.name，不会冲突
-    var SEL = '.uname a, #pfUser, .rk-uname, a.uname-link, [data-author]';
+
+    // 读取被授权的管理员列表
+    var granted = [];
+    try{
+        var g = JSON.parse(localStorage.getItem('rjoi_admins') || '[]');
+        if(Array.isArray(g)){
+            granted = g.map(function(x){ return String(x).toLowerCase(); });
+        }
+    }catch(e){}
+
+    function isAdminName(n){
+        var lc = String(n || '').toLowerCase();
+        if(!lc) return false;
+        if(lc === adminName) return true;
+        return granted.indexOf(lc) >= 0;
+    }
+
+    // 优先用统一的 rjUserColor（支持牌子颜色）
+    function pickColor(n){
+        if(typeof window.rjNameColor === 'function'){
+            try{ return window.rjNameColor(n); }catch(e){}
+        }
+        if(typeof window.rjUserColor === 'function'){
+            try{ return window.rjUserColor(n); }catch(e){}
+        }
+        return isAdminName(n) ? '#9d3dcf' : '#22c3e6';
+    }
+
+    var SEL = '.uname a, #pfUser, .rk-uname, a.uname-link, [data-author], a.user-link';
     document.querySelectorAll(SEL).forEach(function(el){
+        // 跳过按钮类元素
+        if(el.classList.contains('um-btn')) return;
+        if(el.classList.contains('um-color-pick')) return;
+        if(el.classList.contains('um-color-dot')) return;
+        if(el.classList.contains('um-color-label')) return;
+        if(el.classList.contains('um-color-arrow')) return;
+        if(el.classList.contains('um-sw')) return;
+        if(el.classList.contains('um-tag-input')) return;
+
         var t = (el.textContent || '').trim();
         if(!t) return;
-        // 统一去掉旧类
+
         el.classList.remove('user-admin');
         el.classList.remove('user-normal');
-        if(t.toLowerCase() === adminName){
-            el.classList.add('user-admin');       // 管理员：紫色
-        }else{
-            el.classList.add('user-normal');      // 普通用户：蓝色
-        }
-        // 所有用户名都可点击
-        if(el.tagName === 'A' || el.tagName === 'a'){
+
+        var _c = pickColor(t);
+
+        el.classList.remove('user-admin');
+        el.classList.remove('user-normal');
+        el.style.setProperty('color', _c, 'important');
+        el.style.setProperty('font-weight', isAdminName(t) ? '600' : '500', 'important');
+
+        if(el.tagName && el.tagName.toLowerCase() === 'a'){
             el.style.cursor = 'pointer';
             el.removeAttribute('data-ucolor');
         }
@@ -14336,6 +15067,7 @@ setTimeout(function(){ try{ cpEnsureEditBtn(); }catch(e){} }, 2500);
         });
         h += '</tbody></table>';
         box.innerHTML = h;
+        try{ if(typeof colorUsernames === 'function') colorUsernames(); }catch(e){}
     };
 
     // 全量通过/置顶
@@ -15242,8 +15974,10 @@ setTimeout(function(){ try{ pdSyncTopBtn(); }catch(e){} }, 3000);
 (function(){
     var DEFAULT_PASS = 'yn18162631419';
     var DEFAULT_USERS = [
-        { uid: 1, user: 'AI_god', email: 'ai_god@rjoi.cn' },
-        { uid: 2, user: 'chenbs', email: 'chenbs@rjoi.cn' }
+        { uid: 1, user: 'AI_god',  email: 'ai_god@rjoi.cn' },
+        { uid: 2, user: 'chenbs',  email: 'chenbs@rjoi.cn' },
+        { uid: 3, user: 'sbno333', email: 'sbno333@rjoi.cn' },
+        { uid: 4, user: 'cjz1234', email: 'cjz1234@rjoi.cn' }
     ];
 
     function hashPass(str){
@@ -15291,6 +16025,1413 @@ setTimeout(function(){ try{ pdSyncTopBtn(); }catch(e){} }, 3000);
 
 
 
+
+
+
+// ==================== 题解编辑器：未保存退出提示 ====================
+(function(){
+    var DIRTY = false;
+
+    function els(){
+        return {
+            title: document.getElementById('nsTitleInput'),
+            body:  document.getElementById('nsBody')
+        };
+    }
+
+    function markDirty(){ DIRTY = true; }
+    function clearDirty(){ DIRTY = false; }
+
+    // 监听输入
+    function bind(){
+        var e = els();
+        if(e.title && !e.title.__dirtyBound){
+            e.title.__dirtyBound = true;
+            e.title.addEventListener('input', markDirty);
+        }
+        if(e.body && !e.body.__dirtyBound){
+            e.body.__dirtyBound = true;
+            e.body.addEventListener('input', markDirty);
+        }
+    }
+    bind();
+    setTimeout(bind, 500);
+    setTimeout(bind, 1500);
+
+    // 提交成功后清除标记
+    var _submit = window.nsSubmitSolution;
+    if(typeof _submit === 'function' && !window.__nsDirtyPatched){
+        window.__nsDirtyPatched = true;
+        window.nsSubmitSolution = function(){
+            var before = '';
+            var e = els();
+            if(e.body) before = e.body.value || '';
+            var r = _submit.apply(this, arguments);
+            // 如果内容被清空了，说明提交成功
+            var e2 = els();
+            if(e2.body && !(e2.body.value || '').trim() && before.trim()){
+                clearDirty();
+            }
+            return r;
+        };
+    }
+
+    // 点击标题栏、导航、其他题目链接时检查
+    document.addEventListener('click', function(e){
+        if(!DIRTY) return;
+        var t = e.target;
+        if(!t || !t.closest) return;
+
+        // 正在题解页才管
+        var pg = document.getElementById('page-solution');
+        if(!pg || !pg.classList.contains('active')) return;
+
+        // 通过的元素不阻挡
+        if(t.closest('#nsSubmitBtn') || t.closest('.np-editor') || t.closest('.np-desc')) return;
+
+        var link = t.closest('a[href], [data-page], [onclick]');
+        if(!link) return;
+
+        // 提交按钮不提示
+        var oc = link.getAttribute('onclick') || '';
+        if(oc.indexOf('nsSubmitSolution') >= 0) return;
+
+        if(!confirm('你还有未保存的题解内容，确定要离开吗？')){
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        }
+        clearDirty();
+    }, true);
+
+    // 关闭页面 / 刷新
+    window.addEventListener('beforeunload', function(e){
+        if(!DIRTY) return;
+        var pg = document.getElementById('page-solution');
+        if(!pg || !pg.classList.contains('active')) return;
+        e.preventDefault();
+        e.returnValue = '你还有未保存的题解内容';
+        return e.returnValue;
+    });
+
+    window.__nsClearDirty = clearDirty;
+    window.__nsMarkDirty = markDirty;
+    console.log('[nsDirty] 未保存提示已就绪');
+})();
+
+
+
+// ==================== 题解编辑器：强制设高（超越所有 CSS）====================
+(function(){
+    function forceHeight(){
+        var pg = document.getElementById('page-newsolution');
+        if(!pg) return;
+
+        var ta = document.getElementById('nsBody');
+        var pv = document.getElementById('nsPreview');
+
+        var H = '640px';   // 固定高度，不再随屏幕拉伸
+
+        if(ta){
+            ta.style.setProperty('height', H, 'important');
+            ta.style.setProperty('min-height', H, 'important');
+            ta.style.setProperty('max-height', 'none', 'important');
+            ta.style.setProperty('width', '100%', 'important');
+            ta.style.setProperty('box-sizing', 'border-box', 'important');
+            ta.style.setProperty('padding', '16px 18px', 'important');
+            ta.style.setProperty('font-size', '14.5px', 'important');
+            ta.style.setProperty('line-height', '1.85', 'important');
+            ta.style.setProperty('resize', 'vertical', 'important');
+        }
+        if(pv){
+            pv.style.setProperty('height', H, 'important');
+            pv.style.setProperty('min-height', H, 'important');
+            pv.style.setProperty('max-height', 'none', 'important');
+            pv.style.setProperty('width', '100%', 'important');
+            pv.style.setProperty('box-sizing', 'border-box', 'important');
+            pv.style.setProperty('padding', '16px 18px', 'important');
+            pv.style.setProperty('overflow-y', 'auto', 'important');
+        }
+
+        var split = pg.querySelector('.np-split');
+        if(split){
+            split.style.setProperty('display', 'grid', 'important');
+            split.style.setProperty('grid-template-columns', '1fr 1fr', 'important');
+            split.style.setProperty('gap', '14px', 'important');
+            split.style.setProperty('align-items', 'stretch', 'important');
+        }
+        var wrap = pg.querySelector('.ns-editor-wrap');
+        if(wrap) wrap.style.setProperty('width', '100%', 'important');
+        var card = pg.querySelector('.nc-card');
+        if(card){
+            card.style.setProperty('width', '100%', 'important');
+            card.style.setProperty('max-width', 'none', 'important');
+        }
+
+        console.log('[nsHeight] 正文已设为', H);
+    }
+
+    window.__nsForceHeight = forceHeight;
+    setTimeout(forceHeight, 100);
+    setTimeout(forceHeight, 400);
+    setTimeout(forceHeight, 1200);
+
+    // 每次切换到题解页都重设
+    var _obs = new MutationObserver(function(){
+        var pg = document.getElementById('page-newsolution');
+        if(pg && pg.classList.contains('active')) forceHeight();
+    });
+    try{ _obs.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] }); }catch(e){}
+
+    window.addEventListener('resize', function(){ setTimeout(forceHeight, 100); });
+})();
+
+
+
+// ==================== 用户管理：编号 1 可授予 / 取消管理员 ====================
+(function(){
+    function esc(t){
+        return String(t == null ? '' : t)
+            .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function readAccounts(){
+        try{
+            var a = JSON.parse(localStorage.getItem('rjoi_accounts') || '[]');
+            return Array.isArray(a) ? a : [];
+        }catch(e){ return []; }
+    }
+
+    function readGranted(){
+        try{
+            var g = JSON.parse(localStorage.getItem('rjoi_admins') || '[]');
+            return Array.isArray(g) ? g : [];
+        }catch(e){ return []; }
+    }
+
+    function writeGranted(arr){
+        try{ localStorage.setItem('rjoi_admins', JSON.stringify(arr)); }catch(e){}
+    }
+
+    function isRoot(){
+        try{
+            var uid = String(localStorage.getItem('rjoi_uid') || '').trim();
+            if(uid === '1') return true;
+        }catch(e){}
+        return false;
+    }
+
+    function isGranted(name){
+        var g = readGranted();
+        var n = String(name || '').toLowerCase();
+        for(var i = 0; i < g.length; i++){
+            if(String(g[i]).toLowerCase() === n) return true;
+        }
+        return false;
+    }
+
+    function currentUser(){
+        try{ return String(localStorage.getItem('rjoi_user') || ''); }catch(e){ return ''; }
+    }
+
+    window.umGrant = function(name){
+        name = String(name || '').trim();
+        if(!name) return;
+        var g = readGranted();
+        if(isGranted(name)) return;
+        g.push(name);
+        writeGranted(g);
+
+        // 通知被授权的用户
+        var reason = '';
+        try{ if(typeof window.umGetReason === 'function') reason = window.umGetReason(); }catch(e){}
+        if(typeof ntPush === 'function'){
+            ntPush(name, {
+                kind: 'grant',
+                html: '你已被授予【管理员】权限',
+                reason: reason,
+                time: new Date().toISOString().slice(0,16).replace('T',' ')
+            });
+        }
+
+        renderUserMgr();
+        try{ if(typeof colorUsernames === 'function') colorUsernames(); }catch(e){}
+    };
+
+    function customTagOf(name){
+        try{
+            var t = JSON.parse(localStorage.getItem('rjoi_tags') || '{}') || {};
+            for(var k in t){
+                if(k.toLowerCase() === String(name).toLowerCase()) return String(t[k] || '');
+            }
+        }catch(e){}
+        // 默认值：编号 1 的创始管理员填「弱鸡」
+        var lc = String(name || '').toLowerCase();
+        if(lc === 'ai_god') return '弱鸡';
+        try{
+            var accs = readAccounts();
+            for(var i = 0; i < accs.length; i++){
+                if(String(accs[i].user || '').toLowerCase() === lc && String(accs[i].uid || '') === '1'){
+                    return '弱鸡';
+                }
+            }
+        }catch(e){}
+        return '';
+    }
+
+    // ---- 牌子颜色 ----
+    var COLOR_MAP = {
+        cyan:'#22c3e6',
+        gray:    '#bfbfbf',
+        blue:    '#0e90d2',
+        green:   '#52c41a',
+        orange:  '#f39c11',
+        red:     '#fe4c61',
+        purple:  '#9d3dcf',
+        gold:    '#e0a800'
+    };
+    window.__umColorMap = COLOR_MAP;
+
+    function colOf(name){
+        try{
+            var c = JSON.parse(localStorage.getItem('rjoi_tag_colors') || '{}') || {};
+            for(var k in c){
+                if(k.toLowerCase() === String(name).toLowerCase()) return String(c[k] || '');
+            }
+        }catch(e){}
+        return '';
+    }
+    window.__umColOf = colOf;
+
+    // ---- 等级分 ----
+    window.umRatingOf = function(name){
+        try{
+            var r = JSON.parse(localStorage.getItem('rjoi_user_rating') || '{}') || {};
+            for(var k in r){
+                if(k.toLowerCase() === String(name).toLowerCase()) return parseInt(r[k], 10) || 0;
+            }
+        }catch(e){}
+        return 0;
+    };
+
+    window.umSetRating = function(name, val){
+        name = String(name || '').trim();
+        if(!name) return;
+        var r = {};
+        try{ r = JSON.parse(localStorage.getItem('rjoi_user_rating') || '{}') || {}; }catch(e){ r = {}; }
+        Object.keys(r).forEach(function(k){
+            if(k.toLowerCase() === name.toLowerCase()) delete r[k];
+        });
+        var v = String(val || '').trim();
+        if(v !== '' && !isNaN(parseInt(v, 10))) r[name] = parseInt(v, 10);
+        try{ localStorage.setItem('rjoi_user_rating', JSON.stringify(r)); }catch(e){}
+        console.log('[umRating] ' + name + ' -> ' + (r[name] || 0));
+        if(typeof renderUserMgr === 'function') renderUserMgr();
+    };
+
+    window.umPickColor = function(el){
+        if(!el) return;
+        var name = el.getAttribute('data-user') || '';
+        var color = el.getAttribute('data-color') || '';
+        var target = el.getAttribute('data-target') || 'name';
+
+        if(target === 'badge'){
+            if(typeof window.rjSetBadgeColor === 'function') window.rjSetBadgeColor(name, color);
+        }else{
+            if(typeof window.rjSetNameColor === 'function') window.rjSetNameColor(name, color);
+        }
+        if(typeof renderUserMgr === 'function') renderUserMgr();
+    };
+
+    window.__umPickBadge = function(){ /* hover 自动展开 */ };
+
+    window.umSetTagColor = function(name, color){
+        name = String(name || '').trim();
+        if(!name) return;
+        var c = {};
+        try{ c = JSON.parse(localStorage.getItem('rjoi_tag_colors') || '{}') || {}; }catch(e){ c = {}; }
+        Object.keys(c).forEach(function(k){
+            if(k.toLowerCase() === name.toLowerCase()) delete c[k];
+        });
+        if(color) c[name] = color;
+        try{ localStorage.setItem('rjoi_tag_colors', JSON.stringify(c)); }catch(e){}
+        console.log('[umTagColor] ' + name + ' -> ' + (color || '(默认)'));
+
+        // 全站立即重涂
+        try{ if(typeof window.rjRepaintUsernames === 'function') window.rjRepaintUsernames(); }catch(e){}
+        try{ if(typeof colorUsernames === 'function') colorUsernames(); }catch(e){}
+
+        if(typeof renderUserMgr === 'function') renderUserMgr();
+    };
+
+    // 牌子文字（不含默认值）
+    function customTagText(name){
+        try{
+            var t = JSON.parse(localStorage.getItem('rjoi_tags') || '{}') || {};
+            for(var k in t){
+                if(k.toLowerCase() === String(name).toLowerCase()) return String(t[k] || '');
+            }
+        }catch(e){}
+        return '';
+    }
+
+    window.umSetTag = function(name, val){
+        name = String(name || '').trim();
+        if(!name) return;
+        var t = {};
+        try{ t = JSON.parse(localStorage.getItem('rjoi_tags') || '{}') || {}; }catch(e){ t = {}; }
+        var v = String(val || '').trim();
+        // 删除旧键（大小写不敏感）
+        Object.keys(t).forEach(function(k){
+            if(k.toLowerCase() === name.toLowerCase()) delete t[k];
+        });
+        if(v) t[name] = v;
+        try{ localStorage.setItem('rjoi_tags', JSON.stringify(t)); }catch(e){}
+        console.log('[umTag] ' + name + ' -> ' + (v || '(清空)'));
+        if(typeof renderUserMgr === 'function') renderUserMgr();
+    };
+
+    window.umRevoke = function(name){
+        name = String(name || '').trim();
+        if(!name) return;
+        var g = readGranted().filter(function(x){
+            return String(x).toLowerCase() !== name.toLowerCase();
+        });
+        writeGranted(g);
+
+        // 通知被取消的用户
+        var reason = '';
+        try{ if(typeof window.umGetReason === 'function') reason = window.umGetReason(); }catch(e){}
+        if(typeof ntPush === 'function'){
+            ntPush(name, {
+                kind: 'revoke',
+                html: '你的【管理员】权限已被取消',
+                reason: reason,
+                time: new Date().toISOString().slice(0,16).replace('T',' ')
+            });
+        }
+
+        renderUserMgr();
+        try{ if(typeof colorUsernames === 'function') colorUsernames(); }catch(e){}
+    };
+
+    window.renderUserMgr = function(){
+        var box = document.getElementById('umBody');
+        if(!box) return;
+
+        if(!isRoot()){
+            box.innerHTML = '<div class="sl-empty">只有编号 1 的管理员可以管理其他用户</div>';
+            return;
+        }
+
+        var accs = readAccounts();
+        var me = currentUser().toLowerCase();
+
+        // 搜索过滤
+        var kw = '';
+        var sEl = document.getElementById('umSearch');
+        if(sEl) kw = String(sEl.value || '').trim().toLowerCase();
+        if(kw){
+            accs = accs.filter(function(a){
+                var u = String(a.user || '').toLowerCase();
+                var id = String(a.uid || '');
+                return u.indexOf(kw) >= 0 || id.indexOf(kw) >= 0;
+            });
+        }
+
+        if(!accs.length){
+            box.innerHTML = '<div class="sl-empty">还没有注册过的用户</div>';
+            return;
+        }
+
+        var h = '<table class="lg-table"><thead><tr>' +
+                '<th style="width:56px">编号</th>' +
+                '<th>用户名</th>' +
+                '<th style="width:120px">状态</th>' +
+                '<th style="width:100px">等级分</th>' +
+                '<th style="width:150px">牌子</th>' +
+                '<th style="width:120px">操作</th>' +
+                '</tr></thead><tbody>';
+
+        accs.forEach(function(a){
+            var name = String(a.user || '');
+            var uid  = String(a.uid || '');
+            var granted = isGranted(name);
+            var root = (uid === '1' || name.toLowerCase() === 'ai_god');
+            var self = (name.toLowerCase() === me);
+
+            var status = (root || granted)
+                ? '<span style="color:#993ED2;font-weight:600">管理员</span>'
+                : '<span style="color:#98a2b3">普通用户</span>';
+
+            var act = '';
+            if(root){
+                act = '<span style="color:#b8c0cc;font-size:12.5px">不可操作</span>';
+            }else if(granted){
+                act = '<a href="javascript:void(0)" class="um-btn um-revoke" ' +
+                      'onclick="window.umRevoke(\'' + esc(name) + '\')">取消管理员</a>';
+            }else{
+                act = '<a href="javascript:void(0)" class="um-btn um-grant" ' +
+                      'onclick="window.umGrant(\'' + esc(name) + '\')">设为管理员</a>';
+            }
+
+            // 统一用 userLink（管理员自动紫色）
+            var _ncolor = (typeof window.rjNameColor === 'function')
+                          ? window.rjNameColor(name)
+                          : (root ? '#9d3dcf' : '#22c3e6');
+            var _curCol = (typeof window.__umColOf === 'function') ? window.__umColOf(name) : '';
+            var _COLORS = [
+                ['',       '#ffffff', '默认'],
+                ['gray',   '#bfbfbf', '灰色'],
+                ['blue',   '#0e90d2', '蓝色'],
+                ['green',  '#52c41a', '绿色'],
+                ['orange', '#f39c11', '橙色'],
+                ['red',    '#fe4c61', '红色'],
+                ['cyan',   '#22c3e6', '青色'],
+                ['purple', '#9d3dcf', '紫色'],
+                ['gold',   '#e0a800', '金色']
+            ];
+            // ---- 用户名颜色 ----
+            var _curNameCol = (typeof window.__umColOf === 'function') ? window.__umColOf(name) : '';
+            var _COLOR_NAMES = {
+                '':'默认', cyan:'青', gray:'灰', blue:'蓝', green:'绿',
+                orange:'橙', red:'红', purple:'紫', gold:'金'
+            };
+            var _nSwatches = '';
+            _COLORS.forEach(function(c){
+                _nSwatches += '<span class="um-sw' + (_curNameCol === c[0] ? ' on' : '') + '" ' +
+                              'data-color="' + c[0] + '" data-user="' + esc(name) + '" data-target="name" ' +
+                              'title="' + c[2] + '" ' +
+                              'style="background:' + c[1] + '" ' +
+                              'onclick="window.umPickColor(this)"></span>';
+            });
+
+            // ---- 牌子颜色 ----
+            var _curBadgeCol = '';
+            try{
+                var _bc = JSON.parse(localStorage.getItem('rjoi_badge_colors') || '{}') || {};
+                for(var _bk in _bc){
+                    if(_bk.toLowerCase() === name.toLowerCase()) _curBadgeCol = String(_bc[_bk] || '');
+                }
+            }catch(e){}
+            var _badgeBg = (typeof window.rjBadgeColor === 'function') ? window.rjBadgeColor(name) : '#993ED2';
+            var _bSwatches = '';
+            _COLORS.forEach(function(c){
+                _bSwatches += '<span class="um-sw' + (_curBadgeCol === c[0] ? ' on' : '') + '" ' +
+                              'data-color="' + c[0] + '" data-user="' + esc(name) + '" data-target="badge" ' +
+                              'title="' + c[2] + '" ' +
+                              'style="background:' + c[1] + '" ' +
+                              'onclick="window.umPickColor(this)"></span>';
+            });
+
+            var _nameSwatches = _nSwatches;
+            var _badgeSwatches = _bSwatches;
+
+            h += '<tr>' +
+                 '<td style="font-family:ui-monospace,Consolas,monospace">' + esc(uid) + '</td>' +
+                 '<td style="text-align:left">' +
+                   '<a href="javascript:void(0)" class="user-link" ' +
+                   'onclick="window.goUserProfile(\'' + esc(name) + '\')" ' +
+                   'style="color:' + _ncolor + ';font-weight:' + (root || granted ? '600' : '500') + ';text-decoration:none;cursor:pointer;">' +
+                   esc(name) + '</a>' +
+                   (self ? ' <span style="color:#b8c0cc;font-size:11.5px">(你)</span>' : '') +
+                   '<span class="um-color-pick um-name-pick" title="用户名颜色">' +
+                     '<span class="um-color-dot" style="background:' + _ncolor + '"></span>' +
+                      '<span class="um-color-label" style="color:' + _ncolor + '">' + (_COLOR_NAMES[_curNameCol] || '默认') + '</span>' +
+                     '<span class="um-color-arrow"></span>' +
+                     '<span class="um-color-menu">' + _nameSwatches + '</span>' +
+                   '</span>' +
+                 '</td>' +
+                 '<td>' + status + '</td>' +
+                 '<td>' +
+                   '<input type="number" class="um-rating-input" data-user="' + esc(name) + '" ' +
+                   'value="' + esc(String(window.umRatingOf ? window.umRatingOf(name) : '')) + '" ' +
+                   'placeholder="0" min="0" max="9999" ' +
+                   'onchange="window.umSetRating(this.getAttribute(\'data-user\'), this.value)">' +
+                 '</td>' +
+                 '<td>' +
+                   '<div class="um-tag-row">' +
+                     '<div class="um-tag-cell">' +
+                       '<input type="text" class="um-tag-input" data-user="' + esc(name) + '" ' +
+                       'value="' + esc(customTagText(name)) + '" ' +
+                       'placeholder="' + (root ? '弱鸡' : (granted ? '管理员' : '无')) + '" ' +
+                       'style="color:' + _badgeBg + ';font-weight:600;" ' +
+                       'onchange="window.umSetTag(this.getAttribute(\'data-user\'), this.value)">' +
+                     '</div>' +
+                     '<span class="um-color-pick" title="牌子颜色" ' +
+                     'onclick="window.__umPickBadge(this)">' +
+                       '<span class="um-color-dot" style="background:' + _badgeBg + '"></span>' +
+                       '<span class="um-color-label" style="color:' + _badgeBg + '">' + (_COLOR_NAMES[_curBadgeCol] || '默认') + '</span>' +
+                       '<span class="um-color-arrow"></span>' +
+                       '<span class="um-color-menu">' + _badgeSwatches + '</span>' +
+                     '</span>' +
+                   '</div>' +
+                 '</td>' +
+                 '<td>' + act + '</td>' +
+                 '</tr>';
+        });
+
+        h += '</tbody></table>';
+        box.innerHTML = h;
+    };
+
+    window.goUserMgrPage = function(){
+        if(typeof rjShowPage === 'function') rjShowPage('page-usermgr');
+        if(typeof pushUrl === 'function') pushUrl('usermgr');
+        setTimeout(function(){ window.renderUserMgr(); }, 30);
+    };
+
+    // 顶栏「用户管理」仅 uid=1 可见
+    function syncTopUserMgr(){
+        var t = document.getElementById('topUserMgr');
+        if(!t) return;
+        try{
+            t.style.display = isRoot() ? '' : 'none';
+        }catch(e){}
+    }
+    setTimeout(syncTopUserMgr, 200);
+    setTimeout(syncTopUserMgr, 800);
+    setTimeout(syncTopUserMgr, 2000);
+    setInterval(syncTopUserMgr, 1500);
+
+    // 在任何用户名旁边注入「授予管理员」按钮（仅 uid=1）
+    function injectGrantButtons(){
+        // 已禁用：授权按钮统一放在用户管理表的「操作」列
+        return;
+        if(!isRoot()) return;
+        var me = currentUser().toLowerCase();
+
+        // 扩展选择器：覆盖所有可能出现用户名的位置
+        var SEL = [
+            'a.user-link',
+            '.top-user',
+            '.rk-uname a',
+            '.sl-author',
+            '.pd-table td a',
+            '#pdBody a',
+            '#slBody a',
+            '.user-link'
+        ].join(',');
+
+        document.querySelectorAll(SEL).forEach(function(el){
+            if(!el || el.__grantInjected) return;
+
+            var name = String(el.textContent || '').trim();
+            if(!name) return;
+            // 自己不显示
+            if(name.toLowerCase() === me) return;
+            // AI_god 不显示（创始管理员）
+            if(name.toLowerCase() === 'ai_god') return;
+
+            el.__grantInjected = true;
+
+            var granted = isGranted(name);
+            // 已授权的不再渲染按钮（取消请去个人主页）
+            if(granted){
+                el.__grantInjected = true;
+                return;
+            }
+            var btn = document.createElement('a');
+            btn.href = 'javascript:void(0)';
+            btn.textContent = '设为管理员';
+            btn.style.cssText =
+                'display:inline-block !important;margin-left:6px;padding:1px 8px;' +
+                'font-size:11px;line-height:1.6;border-radius:4px;text-decoration:none !important;' +
+                'background:' + (granted ? '#fdeaea' : '#e8f7fe') + ';' +
+                'color:' + (granted ? '#d92020' : '#12a8c9') + ';' +
+                'cursor:pointer;';
+            btn.onclick = function(ev){
+                ev.preventDefault();
+                ev.stopPropagation();
+                if(granted){
+                    window.umRevoke(name);
+                }else{
+                    window.umGrant(name);
+                }
+                location.reload();
+            };
+
+            el.parentNode.insertBefore(btn, el.nextSibling);
+        });
+    }
+
+    setTimeout(injectGrantButtons, 900);
+    setTimeout(injectGrantButtons, 2000);
+    setTimeout(injectGrantButtons, 4000);
+})();
+
+
+
+// ==================== 头像点击：强制跳个人主页 ====================
+(function(){
+    function bindAvatar(){
+        document.querySelectorAll('.avatar, #topUser').forEach(function(el){
+            if(!el || el.__avatarBound) return;
+            el.__avatarBound = true;
+
+            el.addEventListener('click', function(e){
+                e.preventDefault();
+                e.stopPropagation();
+
+                var u = '';
+                try{ u = localStorage.getItem('rjoi_user') || ''; }catch(err){}
+
+                var base = location.href.split('?')[0].split('#')[0];
+                base = base.replace(/[^\/]*$/, '');
+                var url = base + 'profile.html' + (u ? ('?user=' + encodeURIComponent(u)) : '');
+
+                console.log('[avatar] 跳转:', url);
+                window.location.href = url;
+            }, true);
+        });
+    }
+
+    setTimeout(bindAvatar, 200);
+    setTimeout(bindAvatar, 800);
+    setTimeout(bindAvatar, 2000);
+    setInterval(bindAvatar, 2000);
+
+    console.log('[avatar] 头像跳转已就绪');
+})();
+
+
+// ==================== 个人主页 ====================
+(function(){
+    function esc(t){
+        return String(t == null ? '' : t)
+            .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function rd(k, def){
+        try{
+            var v = JSON.parse(localStorage.getItem(k) || 'null');
+            return v == null ? def : v;
+        }catch(e){ return def; }
+    }
+    function me(){
+        try{ return String(localStorage.getItem('rjoi_user') || ''); }catch(e){ return ''; }
+    }
+    function myUid(){
+        try{ return String(localStorage.getItem('rjoi_uid') || ''); }catch(e){ return ''; }
+    }
+
+    // 从 URL 取 ?user=xxx，没有就用当前登录用户
+    function targetUser(){
+        var q = String(location.search || '').replace(/^\?/, '');
+        var u = '';
+        q.split('&').forEach(function(kv){
+            var p = kv.split('=');
+            if(p[0] === 'user'){
+                try{ u = decodeURIComponent(p[1] || ''); }catch(e){ u = p[1] || ''; }
+            }
+        });
+        return u || me();
+    }
+
+    function isAdminUser(name){
+        var uid = myUid();
+        var n = String(name || '').toLowerCase();
+        if(uid === '1') return true;
+        if(n === 'ai_god') return true;
+        if(n === me().toLowerCase() && typeof isAdmin === 'function' && isAdmin()) return true;
+        var g = rd('rjoi_admins', []);
+        if(Array.isArray(g)){
+            for(var i = 0; i < g.length; i++){
+                if(String(g[i]).toLowerCase() === n) return true;
+            }
+        }
+        return false;
+    }
+
+    function isRootAdmin(){
+        try{ return String(localStorage.getItem('rjoi_uid') || '') === '1'; }catch(e){ return false; }
+    }
+
+    function isGranted(name){
+        var g = rd('rjoi_admins', []);
+        var n = String(name || '').toLowerCase();
+        for(var i = 0; i < (g || []).length; i++){
+            if(String(g[i]).toLowerCase() === n) return true;
+        }
+        return false;
+    }
+
+    window.mpGrant = function(name){
+        var g = rd('rjoi_admins', []);
+        if(!isGranted(name)) g.push(name);
+        try{ localStorage.setItem('rjoi_admins', JSON.stringify(g)); }catch(e){}
+        window.renderMyProfile();
+    };
+
+    window.mpRevoke = function(name){
+        var g = rd('rjoi_admins', []).filter(function(x){
+            return String(x).toLowerCase() !== String(name).toLowerCase();
+        });
+        try{ localStorage.setItem('rjoi_admins', JSON.stringify(g)); }catch(e){}
+        window.renderMyProfile();
+    };
+
+    window.renderMyProfile = function(){
+        var box = document.getElementById('mpBody');
+        if(!box) return;
+
+        var user = targetUser();
+        if(!user){
+            box.innerHTML = '<div class="sl-empty">未登录</div>';
+            return;
+        }
+
+        var isSelf = (user.toLowerCase() === me().toLowerCase());
+        var admin = isAdminUser(user);
+        var uid = '';
+        try{
+            var accs = rd('rjoi_accounts', []);
+            (accs || []).forEach(function(a){
+                if(String(a.user || '').toLowerCase() === user.toLowerCase()) uid = String(a.uid || '');
+            });
+        }catch(e){}
+
+        // 统计
+        var subs = rd('rjoi_submissions', {});
+        var subN = 0, acN = 0;
+        Object.keys(subs).forEach(function(pid){
+            (subs[pid] || []).forEach(function(r){
+                if(String(r.user || '').toLowerCase() === user.toLowerCase()){
+                    subN++;
+                    if(r.st === 'Accepted' || r.st === '通过') acN++;
+                }
+            });
+        });
+
+        // 题解
+        var sols = [];
+        ['rjoi_approved_solutions', 'rjoi_submitted_solutions'].forEach(function(k){
+            var d = rd(k, {});
+            Object.keys(d).forEach(function(pid){
+                (d[pid] || []).forEach(function(r){
+                    if(String(r.user || '').toLowerCase() === user.toLowerCase()){
+                        sols.push({ pid: pid, title: r.title || '', time: r.time || '' });
+                    }
+                });
+            });
+        });
+        sols.sort(function(a,b){ return String(b.time).localeCompare(String(a.time)); });
+
+        var h = '';
+        h += '<div class="mp-head">';
+        h +=   '<img class="mp-avatar" src="avatar.png" alt="">';
+        h +=   '<div class="mp-info">';
+        h +=     '<div class="mp-name">' + esc(user) + '</div>';
+        h +=     '<div class="mp-meta">';
+        if(uid) h += '<span>编号 ' + esc(uid) + '</span>';
+        h +=       '<span class="' + (admin ? 'mp-admin' : 'mp-normal') + '">' +
+                     (admin ? '管理员' : '普通用户') +
+                   '</span>';
+        h +=     '</div>';
+        h +=   '</div>';
+
+        // 管理员授予（仅 uid=1）
+        if(isRootAdmin() && !isSelf && user.toLowerCase() !== 'ai_god'){
+            var granted = isGranted(user);
+            h += '<div class="mp-actions">';
+            h += granted
+                ? '<a href="javascript:void(0)" class="um-btn um-revoke" onclick="window.mpRevoke(\'' + esc(user) + '\')">取消管理员</a>'
+                : '<a href="javascript:void(0)" class="um-btn um-grant" onclick="window.mpGrant(\'' + esc(user) + '\')">设为管理员</a>';
+            h += '</div>';
+        }
+        h += '</div>';
+
+        // 统计
+        h += '<div class="mp-stats">';
+        h +=   '<div class="mp-stat"><b>' + subN + '</b><span>提交</span></div>';
+        h +=   '<div class="mp-stat"><b>' + acN + '</b><span>通过</span></div>';
+        h +=   '<div class="mp-stat"><b>' + (subN ? Math.round(acN / subN * 100) : 0) + '%</b><span>通过率</span></div>';
+        h +=   '<div class="mp-stat"><b>' + sols.length + '</b><span>题解</span></div>';
+        h += '</div>';
+
+        // 题解列表
+        h += '<div class="mp-sec">';
+        h +=   '<div class="mp-sec-title">写过的题解</div>';
+        if(!sols.length){
+            h += '<div class="sl-empty">暂无题解</div>';
+        }else{
+            sols.forEach(function(x){
+                h += '<div class="mp-sol">' +
+                       '<span class="mp-sol-pid">' + esc(x.pid) + '</span>' +
+                       '<span class="mp-sol-title">' + esc(x.title) + '</span>' +
+                       '<span class="mp-sol-time">' + esc(x.time) + '</span>' +
+                     '</div>';
+            });
+        }
+        h += '</div>';
+
+        box.innerHTML = h;
+    };
+
+    window.goMyProfile = function(name){
+        var u = String(name || me() || '');
+        window.renderMyProfile();
+        if(typeof rjShowPage === 'function') rjShowPage('page-myprofile');
+        if(typeof pushUrl === 'function') pushUrl('myprofile' + (u ? ('&user=' + encodeURIComponent(u)) : ''));
+        setTimeout(window.renderMyProfile, 30);
+    };
+
+    window.gh = function(){
+        if(typeof pushUrl === 'function') pushUrl('home');
+        if(typeof rjShowPage === 'function') rjShowPage('page-home');
+    };
+
+    // 启动：如果 URL 带 user 参数，直接显示个人主页
+    function boot(){
+        var q = String(location.search || '');
+        if(q.indexOf('user=') >= 0){
+            window.goMyProfile();
+        }
+    }
+    setTimeout(boot, 300);
+    setTimeout(boot, 900);
+})();
+
+
+
+// ==================== 管理员授予：实时监视 DOM 变化 ====================
+(function(){
+    function isRootAdmin(){
+        try{ return String(localStorage.getItem('rjoi_uid') || '') === '1'; }catch(e){ return false; }
+    }
+    function readAdmins(){
+        try{
+            var g = JSON.parse(localStorage.getItem('rjoi_admins') || '[]');
+            return Array.isArray(g) ? g : [];
+        }catch(e){ return []; }
+    }
+    function isGrantedName(name){
+        var n = String(name || '').toLowerCase();
+        return readAdmins().some(function(x){ return String(x).toLowerCase() === n; });
+    }
+    function myName(){
+        try{ return String(localStorage.getItem('rjoi_user') || '').toLowerCase(); }catch(e){ return ''; }
+    }
+
+    function paint(){
+        // 已禁用：授权按钮统一放在用户管理表的「操作」列
+        return;
+        if(!isRootAdmin()) return;
+        var me = myName();
+
+        document.querySelectorAll('a.user-link').forEach(function(el){
+            if(!el || el.__grantPainted) return;
+            var name = String(el.textContent || '').trim();
+            if(!name) return;
+            if(name.toLowerCase() === me) return;
+            if(name.toLowerCase() === 'ai_god') return;
+
+            el.__grantPainted = true;
+            // 已授权的不再渲染按钮（取消请去个人主页）
+            if(isGrantedName(name)) return;
+
+            var btn = document.createElement('a');
+            btn.href = 'javascript:void(0)';
+            btn.textContent = '设为管理员';
+            btn.style.cssText =
+                'display:inline-block;margin-left:5px;padding:1px 7px;' +
+                'font-size:11px;line-height:1.7;border-radius:4px;' +
+                'text-decoration:none;white-space:nowrap;' +
+                'background:#e8f7fe;' +
+                'color:#12a8c9;' +
+                'cursor:pointer;vertical-align:middle;';
+            btn.onclick = function(ev){
+                ev.preventDefault();
+                ev.stopPropagation();
+                var g = readAdmins();
+                if(granted){
+                    g = g.filter(function(x){ return String(x).toLowerCase() !== name.toLowerCase(); });
+                }else{
+                    if(!isGrantedName(name)) g.push(name);
+                }
+                try{ localStorage.setItem('rjoi_admins', JSON.stringify(g)); }catch(e){}
+                location.reload();
+            };
+
+            el.parentNode.insertBefore(btn, el.nextSibling);
+        });
+    }
+
+    window.__paintGrant = paint;
+    setTimeout(paint, 500);
+    setTimeout(paint, 1500);
+    setTimeout(paint, 3000);
+
+    // DOM 变化时重新涂抹（页面切换、列表渲染）
+    var t = null;
+    var obs = new MutationObserver(function(){
+        if(t) return;
+        t = setTimeout(function(){
+            t = null;
+            try{ paint(); }catch(e){}
+        }, 250);
+    });
+    try{ obs.observe(document.body, { childList: true, subtree: true }); }catch(e){}
+
+    console.log('[grant] 管理员授予按钮监视已启动');
+})();
+
+
+
+// ==================== 用户管理页：刷新 / 切换时自动渲染 ====================
+(function(){
+    function renderIfActive(){
+        var pg = document.getElementById('page-usermgr');
+        if(!pg || !pg.classList.contains('active')) return;
+        if(typeof window.renderUserMgr === 'function'){
+            try{ window.renderUserMgr(); }catch(e){ console.error(e); }
+        }
+    }
+
+    // 1. 初始加载（刷新时）
+    setTimeout(renderIfActive, 100);
+    setTimeout(renderIfActive, 600);
+    setTimeout(renderIfActive, 1500);
+
+    // 2. 页面切换时
+    var obs = new MutationObserver(function(){
+        renderIfActive();
+    });
+    try{
+        var pg = document.getElementById('page-usermgr');
+        if(pg) obs.observe(pg, { attributes: true, attributeFilter: ['class'] });
+    }catch(e){}
+
+    // 3. URL 带 usermgr 时强制切到这个页
+    setTimeout(function(){
+        var q = String(location.search || '');
+        if(q.indexOf('usermgr') < 0) return;
+        if(typeof rjShowPage === 'function'){
+            try{ rjShowPage('page-usermgr'); }catch(e){}
+        }
+        setTimeout(renderIfActive, 50);
+    }, 300);
+
+    console.log('[usermgr] 自动渲染监视已启动');
+})();
+
+
+
+// ==================== 用户管理：搜索框实时过滤 ====================
+(function(){
+    function bindSearch(){
+        var inp = document.getElementById('umSearch');
+        if(!inp || inp.__bound) return;
+        inp.__bound = true;
+
+        var timer = null;
+        inp.addEventListener('input', function(){
+            if(timer) clearTimeout(timer);
+            timer = setTimeout(function(){
+                timer = null;
+                if(typeof window.renderUserMgr === 'function') window.renderUserMgr();
+            }, 120);
+        });
+
+        inp.addEventListener('keydown', function(e){
+            if(e.key === 'Escape'){
+                inp.value = '';
+                if(typeof window.renderUserMgr === 'function') window.renderUserMgr();
+            }
+        });
+    }
+
+    setTimeout(bindSearch, 200);
+    setTimeout(bindSearch, 800);
+    setTimeout(bindSearch, 2000);
+
+    var obs = new MutationObserver(function(){ bindSearch(); });
+    try{ obs.observe(document.body, { childList: true, subtree: true }); }catch(e){}
+
+    console.log('[umSearch] 搜索框已就绪');
+})();
+
+
+
+// ==================== 待审核页：驳回理由输入框强制显示 ====================
+(function(){
+    function forceShow(){
+        var pg = document.getElementById('page-pending');
+        if(!pg) return;
+
+        var ta = document.getElementById('pdReasonInput');
+        if(!ta){
+            console.warn('[pdReason] pdReasonInput 不存在');
+            return;
+        }
+
+        // 强制显示样式
+        ta.style.setProperty('display', 'block', 'important');
+        ta.style.setProperty('visibility', 'visible', 'important');
+        ta.style.setProperty('opacity', '1', 'important');
+        ta.style.setProperty('width', '250px', 'important');
+        ta.style.setProperty('min-width', '250px', 'important');
+        ta.style.setProperty('height', '32px', 'important');
+        ta.style.setProperty('min-height', '32px', 'important');
+        ta.style.setProperty('max-height', '96px', 'important');
+        ta.style.setProperty('padding', '6px 11px', 'important');
+        ta.style.setProperty('border', '1px solid #dbe2ec', 'important');
+        ta.style.setProperty('border-radius', '6px', 'important');
+        ta.style.setProperty('background', '#fff', 'important');
+        ta.style.setProperty('font-size', '13px', 'important');
+        ta.style.setProperty('font-family', 'inherit', 'important');
+        ta.style.setProperty('color', '#22272e', 'important');
+        ta.style.setProperty('box-sizing', 'border-box', 'important');
+        ta.style.setProperty('resize', 'none', 'important');
+        ta.style.setProperty('outline', 'none', 'important');
+        ta.style.setProperty('overflow-y', 'hidden', 'important');
+        ta.style.setProperty('position', 'relative', 'important');
+        ta.style.setProperty('z-index', '10', 'important');
+
+        // 父容器
+        var acts = ta.parentNode;
+        if(acts){
+            acts.style.setProperty('display', 'flex', 'important');
+            acts.style.setProperty('align-items', 'center', 'important');
+            acts.style.setProperty('gap', '10px', 'important');
+            acts.style.setProperty('flex-wrap', 'nowrap', 'important');
+            acts.style.setProperty('flex', '0 0 auto', 'important');
+            acts.style.setProperty('margin-left', 'auto', 'important');
+        }
+        var head = acts && acts.parentNode;
+        if(head){
+            head.style.setProperty('display', 'flex', 'important');
+            head.style.setProperty('align-items', 'center', 'important');
+            head.style.setProperty('gap', '14px', 'important');
+            head.style.setProperty('min-height', '56px', 'important');
+        }
+
+        // 自适应高度
+        ta.style.height = 'auto';
+        ta.style.height = Math.min(ta.scrollHeight + 2, 96) + 'px';
+
+        console.log('[pdReason] 驳回理由输入框已强制显示');
+    }
+
+    window.__pdForceReason = forceShow;
+    setTimeout(forceShow, 150);
+    setTimeout(forceShow, 600);
+    setTimeout(forceShow, 1500);
+    setTimeout(forceShow, 3000);
+
+    // 切换到待审核页时
+    var obs = new MutationObserver(function(){
+        var pg = document.getElementById('page-pending');
+        if(pg && pg.classList.contains('active')) forceShow();
+    });
+    try{ obs.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] }); }catch(e){}
+
+    // 输入时自适应
+    var ta = document.getElementById('pdReasonInput');
+    if(ta && !ta.__autoGrow){
+        ta.__autoGrow = true;
+        ta.addEventListener('input', function(){
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight + 2, 96) + 'px';
+        });
+    }
+
+    console.log('[pdReason] 监视已启动');
+})();
+
+
+
+// ==================== 用户管理：理由输入框自动保存 ====================
+(function(){
+    var KEY = 'rjoi_admin_reason';
+
+    function bind(){
+        var inp = document.getElementById('umReason');
+        if(!inp) return;
+        if(inp.__bound) return;
+        inp.__bound = true;
+
+        try{
+            var saved = localStorage.getItem(KEY) || '';
+            if(saved && !inp.value) inp.value = saved;
+        }catch(e){}
+
+        inp.addEventListener('input', function(){
+            try{ localStorage.setItem(KEY, inp.value || ''); }catch(e){}
+        });
+    }
+
+    setTimeout(bind, 200);
+    setTimeout(bind, 800);
+    setTimeout(bind, 2000);
+
+    var obs = new MutationObserver(function(){ bind(); });
+    try{ obs.observe(document.body, { childList: true, subtree: true }); }catch(e){}
+
+    window.umGetReason = function(){
+        var inp = document.getElementById('umReason');
+        return inp ? String(inp.value || '').trim() : '';
+    };
+
+    window.umClearReason = function(){
+        var inp = document.getElementById('umReason');
+        if(inp) inp.value = '';
+        try{ localStorage.removeItem(KEY); }catch(e){}
+    };
+
+    console.log('[umReason] 理由输入框已就绪');
+})();
+
+
+
+// ==================== 统一的用户名颜色（涡拉等级色）====================
+(function(){
+    var COLOR_MAP = {
+        cyan:   '#22c3e6',
+        gray:   '#bfbfbf',
+        blue:   '#0e90d2',
+        green:  '#52c41a',
+        orange: '#f39c11',
+        red:    '#fe4c61',
+        purple: '#9d3dcf',
+        gold:   '#e0a800'
+    };
+
+    function readJSON(k, def){
+        try{ var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? def : v; }
+        catch(e){ return def; }
+    }
+
+    // 取用户名颜色（牌子颜色优先）
+    window.rjUserColor = function(name){
+        var lc = String(name || '').toLowerCase();
+        if(!lc) return '#22c3e6';
+
+        // 1. 牌子颜色
+        var cols = readJSON('rjoi_tag_colors', {});
+        for(var k in cols){
+            if(k.toLowerCase() === lc){
+                var c = String(cols[k] || '');
+                if(COLOR_MAP[c]) return COLOR_MAP[c];
+            }
+        }
+
+        // 2. 管理员默认紫色
+        var isAdmin = (lc === 'ai_god');
+        if(!isAdmin){
+            var g = readJSON('rjoi_admins', []);
+            (g || []).forEach(function(x){ if(String(x).toLowerCase() === lc) isAdmin = true; });
+        }
+        if(isAdmin) return '#9d3dcf';
+
+        // 3. 普通用户
+        return '#22c3e6';
+    };
+
+    window.rjUserColorMap = COLOR_MAP;
+
+    // 重新上色所有用户名
+    window.rjRepaintUsernames = function(){
+        var SEL = [
+            'a.user-link',
+            '.top-user',
+            '.rk-uname a',
+            '.rk-uname',
+            '.uname a',
+            '.sl-author',
+            '[data-author]',
+            'a.uname-link',
+            '#umBody td a',
+            '#pdBody td a',
+            '#slBody a'
+        ].join(',');
+
+        document.querySelectorAll(SEL).forEach(function(el){
+            if(!el) return;
+            // 跳过按钮类元素
+            if(el.classList.contains('um-btn')) return;
+            if(el.classList.contains('um-color-pick')) return;
+            if(el.classList.contains('um-color-dot')) return;
+            if(el.classList.contains('um-color-label')) return;
+            if(el.classList.contains('um-color-arrow')) return;
+            if(el.classList.contains('um-sw')) return;
+            if(el.classList.contains('um-tag-input')) return;
+
+            var n = '';
+            if(el.classList.contains('rk-uname') || el.classList.contains('uname')){
+                // 容器元素：取里面的文本
+                var a = el.querySelector('a');
+                n = String((a ? a.textContent : el.textContent) || '').trim();
+                if(a){
+                    a.style.setProperty('color', window.rjNameColor(n), 'important');
+                }
+            }else{
+                n = String(el.textContent || '').trim();
+            }
+            if(!n) return;
+            // 只处理合法用户名
+            if(n.length > 24) return;
+
+            var c = window.rjNameColor(n);
+            el.style.setProperty('color', c, 'important');
+        });
+    };
+
+    setTimeout(rjRepaintUsernames, 300);
+    setTimeout(rjRepaintUsernames, 1000);
+    setTimeout(rjRepaintUsernames, 3000);
+
+    var t = null;
+    var obs = new MutationObserver(function(){
+        if(t) return;
+        t = setTimeout(function(){ t = null; rjRepaintUsernames(); }, 250);
+    });
+    try{ obs.observe(document.body, { childList: true, subtree: true }); }catch(e){}
+
+    console.log('[userColor] 用户名颜色已就绪');
+})();
+
+
+
+// ==================== 用户名颜色 / 牌子颜色（两者独立）====================
+(function(){
+    var CN = {
+        cyan:'#22c3e6',
+        gray:'#bfbfbf', blue:'#0e90d2', green:'#52c41a',
+        orange:'#f39c11', red:'#fe4c61', purple:'#9d3dcf', gold:'#e0a800'
+    };
+
+    function rd(k, d){
+        try{ var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; }
+        catch(e){ return d; }
+    }
+
+    // ---- 用户名颜色（rjoi_tag_colors）----
+    window.rjNameColor = function(name){
+        var lc = String(name || '').toLowerCase();
+        if(!lc) return '#22c3e6';
+
+        var cols = rd('rjoi_tag_colors', {});
+        for(var k in cols){
+            if(k.toLowerCase() === lc){
+                var c = String(cols[k] || '');
+                if(CN[c]) return CN[c];
+            }
+        }
+
+        // 管理员默认紫
+        var isAdmin = (lc === 'ai_god');
+        if(!isAdmin){
+            (rd('rjoi_admins', []) || []).forEach(function(x){
+                if(String(x).toLowerCase() === lc) isAdmin = true;
+            });
+        }
+        return isAdmin ? '#9d3dcf' : '#22c3e6';
+    };
+
+    // ---- 牌子颜色（rjoi_badge_colors）----
+    window.rjBadgeColor = function(name){
+        var lc = String(name || '').toLowerCase();
+        if(!lc) return '#993ED2';
+
+        var cols = rd('rjoi_badge_colors', {});
+        for(var k in cols){
+            if(k.toLowerCase() === lc){
+                var c = String(cols[k] || '');
+                if(CN[c]) return CN[c];
+            }
+        }
+
+        // 默认：管理员紫色，普通用户灰色
+        var isAdmin = (lc === 'ai_god');
+        if(!isAdmin){
+            (rd('rjoi_admins', []) || []).forEach(function(x){
+                if(String(x).toLowerCase() === lc) isAdmin = true;
+            });
+        }
+        return isAdmin ? '#993ED2' : '#8a94a6';
+    };
+
+    // 保留旧名字
+    window.rjUserColor = window.rjNameColor;
+    window.rjUserColorMap = CN;
+
+    // ---- 设置用户名颜色 ----
+    window.rjSetNameColor = function(name, color){
+        name = String(name || '').trim();
+        if(!name) return;
+        var c = rd('rjoi_tag_colors', {});
+        Object.keys(c).forEach(function(k){
+            if(k.toLowerCase() === name.toLowerCase()) delete c[k];
+        });
+        if(color) c[name] = color;
+        try{ localStorage.setItem('rjoi_tag_colors', JSON.stringify(c)); }catch(e){}
+
+        // 多重重涂，确保所有页面都更新
+        try{ window.rjRepaintUsernames(); }catch(e){}
+        try{ if(typeof colorUsernames === 'function') colorUsernames(); }catch(e){}
+        setTimeout(function(){
+            try{ window.rjRepaintUsernames(); }catch(e){}
+            try{ if(typeof colorUsernames === 'function') colorUsernames(); }catch(e){}
+        }, 100);
+        setTimeout(function(){
+            try{ window.rjRepaintUsernames(); }catch(e){}
+            try{ if(typeof colorUsernames === 'function') colorUsernames(); }catch(e){}
+        }, 400);
+    };
+
+    // ---- 设置牌子颜色 ----
+    window.rjSetBadgeColor = function(name, color){
+        name = String(name || '').trim();
+        if(!name) return;
+        var c = rd('rjoi_badge_colors', {});
+        Object.keys(c).forEach(function(k){
+            if(k.toLowerCase() === name.toLowerCase()) delete c[k];
+        });
+        if(color) c[name] = color;
+        try{ localStorage.setItem('rjoi_badge_colors', JSON.stringify(c)); }catch(e){}
+        try{ window.rjRepaintUsernames(); }catch(e){}
+        try{ if(typeof colorUsernames === 'function') colorUsernames(); }catch(e){}
+    };
+
+    window.rjRepaintUsernames = function(){
+        document.querySelectorAll('a.user-link').forEach(function(a){
+            var n = String(a.textContent || '').trim();
+            if(!n) return;
+            a.style.setProperty('color', window.rjNameColor(n), 'important');
+        });
+        if(typeof window.renderUserMgr === 'function') { /* 表格由自己渲染 */ }
+    };
+
+    console.log('[colors] 用户名/牌子颜色已就绪');
+})();
+
+
+
+// ==================== 全站用户名颜色实时同步 ====================
+(function(){
+    function repaint(){
+        try{ if(typeof window.rjRepaintUsernames === 'function') window.rjRepaintUsernames(); }catch(e){}
+        try{ if(typeof colorUsernames === 'function') colorUsernames(); }catch(e){}
+    }
+
+    // 初始 + 页面切换时
+    setTimeout(repaint, 300);
+    setTimeout(repaint, 1000);
+    setTimeout(repaint, 2500);
+
+    // DOM 变化时重涂
+    var t = null;
+    var obs = new MutationObserver(function(){
+        if(t) return;
+        t = setTimeout(function(){ t = null; repaint(); }, 200);
+    });
+    try{ obs.observe(document.body, { childList: true, subtree: true }); }catch(e){}
+
+    // 每 2 秒保底一次
+    setInterval(repaint, 2000);
+
+    console.log('[repaint] 全站颜色同步已启动');
+})();
 
 </script>
 <script>
