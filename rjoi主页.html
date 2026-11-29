@@ -16589,45 +16589,41 @@ window.goAllPendingPage = function(){
             return;
         }
 
-        var h = '<table class="lg-table"><thead><tr>' +
-                '<th style="width:auto">\u9898\u53f7 / \u6807\u9898</th>' +
-                '<th style="width:160px">\u4f5c\u8005</th>' +
-                '<th style="width:180px">\u63d0\u4ea4\u65f6\u95f4</th>' +
-                '<th style="width:520px">\u64cd\u4f5c</th>' +
-                '</tr></thead><tbody>';
+        var h = '<div class="x-list">';
 
         list.forEach(function(x, i){
             var nc = nameColor(x.user);
             var adm = isAdm(x.user);
-            var pinB = x.pin ? '<span style="display:inline-block;padding:1px 7px;border-radius:4px;' +
-                       'background:#2b7fd4;color:#fff;font-size:11px;font-weight:600;' +
-                       'margin-right:8px;vertical-align:1px">\u7f6e\u9876' + x.pin + '</span>' : '';
+            var pinB = x.pin ? '<span class="x-pin">\u7f6e\u9876' + x.pin + '</span>' : '';
 
-            h += '<tr class="pd-row" data-idx="' + i + '">' +
-                 '<td style="text-align:left">' +
-                   pinB +
-                   (r.only ? '' : '<span class="pd-pid">' + esc(x.pid) + '</span> ') +
-                   '<span class="pd-ttl">' + esc(x.title || '\u65e0\u6807\u9898') + '</span>' +
-                 '</td>' +
-                 '<td><a href="javascript:void(0)" style="color:' + nc + ';font-weight:' + (adm?'600':'500') +
-                   ';text-decoration:none" ' +
-                   'onclick="window.open(\'profile.html?user=' + encodeURIComponent(x.user) + '\',\'_blank\')">' +
-                   esc(x.user) + '</a></td>' +
-                 '<td style="color:#98a2b3">' + esc(x.time) + '</td>' +
-                 '<td>' +
-                   '<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:nowrap">' +
-                     '<a class="pd-btn pd-act-enter" onclick="window.__xEnter(' + i + ')">\u8fdb\u5165\u4e13\u680f</a>' +
-                     '<a class="pd-btn pd-act-pass" onclick="window.__xPass(' + i + ')">\u901a\u8fc7</a>' +
-                     '<a class="pd-btn pd-act-pin" onclick="window.__xPin(' + i + ',1)">\u7f6e\u98761</a>' +
-                     '<a class="pd-btn pd-act-pin" onclick="window.__xPin(' + i + ',2)">\u7f6e\u98762</a>' +
-                     '<a class="pd-btn pd-act-pin" onclick="window.__xPin(' + i + ',3)">\u7f6e\u98763</a>' +
-                     '<a class="pd-btn pd-act-reject" onclick="window.__xReject(' + i + ')">\u9a73\u56de</a>' +
+            h += '<div class="x-item" data-idx="' + i + '">' +
+                   '<div class="x-main">' +
+                     '<div class="x-title-line">' +
+                       pinB +
+                       (r.only ? '' : '<span class="x-pid">' + esc(x.pid) + '</span>') +
+                       '<span class="x-ttl">' + esc(x.title || '\u65e0\u6807\u9898') + '</span>' +
+                     '</div>' +
+                     '<div class="x-meta">' +
+                       '<a href="javascript:void(0)" class="x-user" style="color:' + nc +
+                         ';font-weight:' + (adm?'600':'500') + '" ' +
+                         'onclick="window.open(\'profile.html?user=' + encodeURIComponent(x.user) + '\',\'_blank\')">' +
+                         esc(x.user) +
+                       '</a>' +
+                       '<span class="x-time">' + esc(x.time) + '</span>' +
+                     '</div>' +
                    '</div>' +
-                 '</td>' +
-                 '</tr>';
+                   '<div class="x-acts">' +
+                     '<a class="x-btn x-enter" onclick="window.__xEnter(' + i + ')">\u8fdb\u5165\u4e13\u680f</a>' +
+                     '<a class="x-btn x-pass" onclick="window.__xPass(' + i + ')">\u901a\u8fc7</a>' +
+                     '<a class="x-btn x-pin" onclick="window.__xPin(' + i + ',1)">\u7f6e\u98761</a>' +
+                     '<a class="x-btn x-pin" onclick="window.__xPin(' + i + ',2)">\u7f6e\u98762</a>' +
+                     '<a class="x-btn x-pin" onclick="window.__xPin(' + i + ',3)">\u7f6e\u98763</a>' +
+                     '<a class="x-btn x-reject" onclick="window.__xReject(' + i + ')">\u9a73\u56de</a>' +
+                   '</div>' +
+                 '</div>';
         });
 
-        h += '</tbody></table>';
+        h += '</div>';
         box.innerHTML = h;
         window.__xList = list;
         console.log('[xPending] \u6e32\u67d3', list.length, '\u7bc7');
@@ -16773,21 +16769,34 @@ window.goAllPendingPage = function(){
     // ---- 样式 ----
     var st = document.createElement('style');
     st.textContent =
-        '.pd-pid{color:#12a8c9 !important;font-weight:600 !important;' +
-        'font-family:ui-monospace,Consolas,monospace !important}' +
-        '.pd-ttl{color:#16233a !important;font-weight:500}' +
-        '.pd-act-enter,.pd-act-pass,.pd-act-pin,.pd-act-reject{' +
-        'display:inline-block;padding:4px 12px;border-radius:5px;font-size:12.5px;' +
-        'text-decoration:none !important;cursor:pointer;transition:.15s;white-space:nowrap}' +
-        '.pd-act-enter{background:#e8f7fe !important;color:#0b86ab !important}' +
-        '.pd-act-enter:hover{background:#0b86ab !important;color:#fff !important}' +
-        '.pd-act-pass{background:#e6f4ea !important;color:#1a7f43 !important}' +
-        '.pd-act-pass:hover{background:#1a7f43 !important;color:#fff !important}' +
-        '.pd-act-pin{background:#e6f4ea !important;color:#1a7f43 !important}' +
-        '.pd-act-pin:hover{background:#1a7f43 !important;color:#fff !important}' +
-        '.pd-act-reject{background:#fdeaea !important;color:#d92020 !important}' +
-        '.pd-act-reject:hover{background:#d92020 !important;color:#fff !important}' +
-        '#pdBody tr.pd-row:hover{background:#fafcff}';
+        '.x-list{display:flex;flex-direction:column}' +
+        '.x-item{display:flex;align-items:center;gap:20px;padding:16px 22px;' +
+        'border-bottom:1px solid #f4f7fb;transition:background .12s}' +
+        '.x-item:last-child{border-bottom:none}' +
+        '.x-item:hover{background:#fafcff}' +
+        '.x-main{flex:1;min-width:0}' +
+        '.x-title-line{display:flex;align-items:center;gap:8px;margin-bottom:6px}' +
+        '.x-pid{color:#12a8c9;font-weight:600;font-size:13px;' +
+        'font-family:ui-monospace,Consolas,monospace;flex:none}' +
+        '.x-ttl{color:#16233a;font-size:14.5px;font-weight:500;' +
+        'overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+        '.x-pin{display:inline-block;padding:1px 8px;border-radius:4px;' +
+        'background:#2b7fd4;color:#fff;font-size:11px;font-weight:600;flex:none}' +
+        '.x-meta{display:flex;align-items:center;gap:14px;font-size:12.5px}' +
+        '.x-user{text-decoration:none}' +
+        '.x-time{color:#98a2b3}' +
+        '.x-acts{display:flex;gap:8px;flex:none}' +
+        '.x-btn{display:inline-block;padding:5px 13px;border-radius:5px;' +
+        'font-size:12.5px;text-decoration:none !important;cursor:pointer;' +
+        'transition:.15s;white-space:nowrap}' +
+        '.x-enter{background:#e8f7fe !important;color:#0b86ab !important}' +
+        '.x-enter:hover{background:#0b86ab !important;color:#fff !important}' +
+        '.x-pass{background:#e6f4ea !important;color:#1a7f43 !important}' +
+        '.x-pass:hover{background:#1a7f43 !important;color:#fff !important}' +
+        '.x-pin{background:#e6f4ea !important;color:#1a7f43 !important}' +
+        '.x-pin:hover{background:#1a7f43 !important;color:#fff !important}' +
+        '.x-reject{background:#fdeaea !important;color:#d92020 !important}' +
+        '.x-reject:hover{background:#d92020 !important;color:#fff !important}';
     document.head.appendChild(st);
 
     // ---- 启动 ----
