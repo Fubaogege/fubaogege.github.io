@@ -99,6 +99,13 @@ a{color:inherit;text-decoration:none}
     font-size:14.5px;font-weight:600;color:#16233a;
     margin-bottom:7px;padding-right:60px;line-height:1.5;
 }
+.sol-no{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:26px;height:20px;padding:0 6px;margin-right:6px;
+    border-radius:4px;background:#eef3fb;color:#3a7bd5;
+    font-size:12px;font-weight:700;font-family:ui-monospace,monospace;
+    vertical-align:1px;
+}
 .sol-meta{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:#98a2b3;align-items:center}
 .sol-flag{
     display:inline-flex;align-items:center;height:20px;padding:0 8px;
@@ -289,7 +296,7 @@ window.pfViewUser = pfViewUser;
 // ===== 颜色定义（profile.html 自带）=====
 (function(){
     var CN = {
-        gray:'#bfbfbf', blue:'#0e90d2', green:'#52c41a',
+        gray:'#bfbfbf', cyan:'#22c3e6', blue:'#0e90d2', green:'#52c41a',
         orange:'#f39c11', red:'#fe4c61', purple:'#9d3dcf', gold:'#e0a800'
     };
     function rd(k, d){
@@ -323,6 +330,7 @@ window.pfViewUser = pfViewUser;
         var lc = String(name || '').toLowerCase();
         if(!lc) return '#993ED2';
 
+        // 1. 优先牌子颜色
         var cols = rd('rjoi_badge_colors', {});
         for(var k in cols){
             if(k.toLowerCase() === lc){
@@ -330,6 +338,15 @@ window.pfViewUser = pfViewUser;
                 if(CN[c]) return CN[c];
             }
         }
+        // 2. 没设牌子颜色 → 用用户名颜色
+        var ncols = rd('rjoi_tag_colors', {});
+        for(var k2 in ncols){
+            if(k2.toLowerCase() === lc){
+                var c2 = String(ncols[k2] || '');
+                if(CN[c2]) return CN[c2];
+            }
+        }
+        // 3. 默认
         return isAdminName(lc) ? '#993ED2' : '#8a94a6';
     };
 
@@ -451,7 +468,7 @@ window.pfViewUser = pfViewUser;
     }
 
     var CN = {
-        gray:'#bfbfbf', blue:'#0e90d2', green:'#52c41a',
+        gray:'#bfbfbf', cyan:'#22c3e6', blue:'#0e90d2', green:'#52c41a',
         orange:'#f39c11', red:'#fe4c61', purple:'#9d3dcf', gold:'#e0a800'
     };
 
@@ -899,46 +916,46 @@ window.pfViewUser = pfViewUser;
         var handled = readJSON('rjoi_handled_solutions', {});
         var appr = readJSON('rjoi_approved_solutions', {});
 
-        var out = [];
-        var seen = {};          // key \u53bb\u91cd\uff08submitted \u4e0e approved \u5408\u5e76\uff09
-
-        // \u5408\u5e76\u65f6\u7684\u552f\u4e00\u6807\u8bc6
-        function recUid(pid, r){
+        function contentKey(pid, r){
             return pid + '::' + (r.key || r.id ||
                    (String(r.user||'').toLowerCase() + '|' + String(r.title||'') + '|' + String(r.time||'')));
         }
 
-        function push(pid, r, state, reason, preferLikes){
-            var uid = recUid(pid, r);
-            if(seen[uid]){
-                var prev = seen[uid];
-                // pass \u4f18\u4e8e pending \u4f18\u4e8e fail
-                var rank = { pass:3, pending:2, fail:1 };
-                if((rank[state]||0) > (rank[prev.state]||0)){
-                    prev.state = state;
-                    prev.reason = reason || '';
-                }
-                if(preferLikes && typeof r.likes === 'number') prev.likes = r.likes;
-                return;
-            }
-            var item = {
-                pid: pid,
-                key: r.key || r.id || '',
-                user: r.user || '',
-                title: r.title || '(\u65e0\u6807\u9898)',
-                time: r.time || '',
-                state: state,
-                reason: reason || '',
-                likes: parseInt(r.likes, 10) || 0
-            };
-            seen[uid] = item;
-            out.push(item);
-        }
+        var out = [];
 
-        // 1) submitted\uff1a\u5f85\u5ba1\u6838 / \u9a73\u56de / \u901a\u8fc7
+        // ---- 1) approved：全部逐条收录，绝不合并 ----
+        var approvedKeys = {};
+        Object.keys(appr).forEach(function(pid){
+            (appr[pid] || []).forEach(function(r){
+                if(String(r.user || '').toLowerCase() !== user) return;
+                var k = contentKey(pid, r);
+                approvedKeys[k] = (approvedKeys[k] || 0) + 1;
+                out.push({
+                    pid: pid,
+                    key: r.key || r.id || '',
+                    user: r.user || '',
+                    title: r.title || '(无标题)',
+                    time: r.time || '',
+                    state: 'pass',
+                    reason: '',
+                    likes: (Array.isArray(r.likedBy) ? r.likedBy.length : (parseInt(r.likes, 10) || 0))
+                });
+            });
+        });
+
+        // ---- 2) submitted：只收录「未被 approved 覆盖」的那些 ----
+        var consumed = {};
         Object.keys(sub).forEach(function(pid){
             (sub[pid] || []).forEach(function(r){
                 if(String(r.user || '').toLowerCase() !== user) return;
+
+                var k = contentKey(pid, r);
+                // 已经被 approved 覆盖：按次数逐条抵消（同内容多条也能对上）
+                if(approvedKeys[k] && (consumed[k] || 0) < approvedKeys[k]){
+                    consumed[k] = (consumed[k] || 0) + 1;
+                    return;
+                }
+
                 var key = r.key || r.id || '';
                 var rk = key || ('U:' + String(r.user||'') + '|' + String(r.title||'') + '|' + String(r.time||''));
                 var state = 'pending', reason = '';
@@ -954,33 +971,25 @@ window.pfViewUser = pfViewUser;
                         }
                     }
                 });
-                push(pid, r, state, reason, false);
+
+                out.push({
+                    pid: pid,
+                    key: key,
+                    user: r.user || '',
+                    title: r.title || '(无标题)',
+                    time: r.time || '',
+                    state: state,
+                    reason: reason,
+                    likes: (Array.isArray(r.likedBy) ? r.likedBy.length : (parseInt(r.likes, 10) || 0))
+                });
             });
         });
 
-        // 2) approved\uff1a\u5df2\u901a\u8fc7
-        Object.keys(appr).forEach(function(pid){
-            (appr[pid] || []).forEach(function(r){
-                if(String(r.user || '').toLowerCase() !== user) return;
-                push(pid, r, 'pass', '', true);
-            });
-        });
-
-        // \u6309\u65f6\u95f4\u964d\u5e8f
+        // 按时间降序
         out.sort(function(a, b){ return String(b.time).localeCompare(String(a.time)); });
-        // \u5206\u914d\u552f\u4e00\u7f16\u53f7
-        var gIndex = buildGlobalArticleIndex();
-        out.forEach(function(it){
-            var no = 0;
-            for(var g = 0; g < gIndex.length; g++){
-                var x = gIndex[g];
-                if(String(x.pid) === String(it.pid) && String(x.title) === String(it.title)){
-                    no = g + 1;
-                    break;
-                }
-            }
-            it.no = no ? String(no) : '';
-        });
+
+        // 编号 1..N（显示顺序）
+        out.forEach(function(it, ix){ it.no = String(ix + 1); });
         return out;
     }
 
@@ -988,6 +997,13 @@ window.pfViewUser = pfViewUser;
         var box = document.getElementById('pfSolList');
         if(!box) return;
         var list = collectSolutions();
+
+        // 按时间倒序稳定排序（最新在前），并保留原始顺序作为兜底
+        list = list.map(function(x, i){ return { x: x, i: i }; }).sort(function(a, b){
+            var ta = String(a.x.time || ''), tb = String(b.x.time || '');
+            if(ta !== tb) return tb.localeCompare(ta);
+            return a.i - b.i;
+        }).map(function(w){ return w.x; });
 
 
 
@@ -1051,7 +1067,7 @@ window.pfViewUser = pfViewUser;
             html += '<div class="sol-item">' +
                         q +
                         '<div class="sol-title">' +
-                            '' +
+
                             '<a class="sol-link" href="' + urlSolution(it) + '"' +
                                ' data-title="' + esc(it.title) + '" data-pid="' + esc(it.pid) + '">' +
                                 renderTitle(it.title) +
@@ -1141,13 +1157,35 @@ window.pfViewUser = pfViewUser;
     ];
 
     function collectContests(){
-        var user = pfViewUser().toLowerCase();
+        var user = String(pfViewUser() || '').toLowerCase();
         if(!user) return [];
-        var real = readJSON('rjoi_contest_signup', {});
-        var mine = real[user] || [];
+
+        var signed = {};
+
+        // 1. 主页写的格式：rjoi_signup_<contest-N>_<user>
+        try{
+            var keys = [];
+            for(var i = 0; i < localStorage.length; i++){
+                var k = localStorage.key(i) || '';
+                if(k.indexOf('rjoi_signup_') === 0) keys.push(k);
+            }
+            keys.forEach(function(k){
+                var m = k.match(/^rjoi_signup_(contest-\d+)_(.+)$/i);
+                if(!m) return;
+                if(String(m[2]).toLowerCase() !== user) return;
+                signed[m[1]] = 1;
+            });
+        }catch(e){}
+
+        // 2. 兼容旧格式 rjoi_contest_signup = { user: [cid...] }
+        try{
+            var real = readJSON('rjoi_contest_signup', {});
+            (real[user] || []).forEach(function(cid){ signed[cid] = 1; });
+        }catch(e){}
+
         var out = [];
         CONTESTS.forEach(function(c){
-            if(mine.indexOf(c.cid) < 0) return;      // \u53ea\u8ba4\u771f\u5b9e\u62a5\u540d
+            if(!signed[c.cid]) return;
             out.push(c);
         });
         return out;
@@ -1261,6 +1299,7 @@ window.pfViewUser = pfViewUser;
 })();
 </script>
 
+<script>
 (function(){
     var DEFAULT_PASS = 'yn18162631419';
     var DEFAULT_USERS = [
@@ -1294,6 +1333,7 @@ window.pfViewUser = pfViewUser;
     setTimeout(ensureDefaultAccounts, 100);
     setTimeout(ensureDefaultAccounts, 1000);
 })();
+</script>
 
 
 <script>
@@ -1312,9 +1352,15 @@ window.pfViewUser = pfViewUser;
         // 1. 是否管理员
         var isRoot = (lc === 'ai_god');
         if(!isRoot){
-            try{ if(String(localStorage.getItem('rjoi_uid') || '') === '1') isRoot = true; }catch(e){}
+            // 只有当「查看的人」就是「当前登录用户」时，才能用 rjoi_uid 判断
+            var _curU = '';
+            try{ _curU = String(localStorage.getItem('rjoi_user') || '').toLowerCase(); }catch(e){}
+            if(_curU && _curU === lc){
+                try{ if(String(localStorage.getItem('rjoi_uid') || '') === '1') isRoot = true; }catch(e){}
+            }
         }
         if(!isRoot){
+            // 否则只能从账号表里查「被查看者」的 uid
             var accs = readJSON('rjoi_accounts', []);
             (accs || []).forEach(function(a){
                 if(a && String(a.user || '').toLowerCase() === lc && String(a.uid || '') === '1') isRoot = true;
@@ -1336,10 +1382,15 @@ window.pfViewUser = pfViewUser;
             if(k.toLowerCase() === lc){ customTag = String(tags[k] || ''); break; }
         }
 
-        // 3. 上色（已移至主脚本统一处理）
+        // 3. 上色
+        var tg = document.getElementById('pfTag');
+        var nmEl = document.getElementById('pfName');
         if(tg){
             // 牌子：自定义 > 默认（管理员） > 不显示
-            var showTag = customTag || (isRoot ? '管理员' : (isAdmin ? '管理员' : ''));
+            // 自定义牌子是「管理员」但已不是管理员 → 不显示
+            // 自定义牌子有就显示（和用户管理表保持一致，不再因「不是管理员」而被抹掉）
+            var _ct = String(customTag || '').trim();
+            var showTag = _ct || (isRoot ? '弱鸡' : (isAdmin ? '管理员' : ''));
 
             // 牌子颜色
             var COLOR_MAP = {
@@ -1353,13 +1404,72 @@ window.pfViewUser = pfViewUser;
             // 牌子颜色：用 rjBadgeColor（支持手动设置）
             var tagBg = '#993ED2';
             try{
-                if(typeof window.rjBadgeColor === 'function') tagBg = window.rjBadgeColor(u);
+                var CM2 = {gray:'#bfbfbf',cyan:'#22c3e6',blue:'#0e90d2',green:'#52c41a',
+                           orange:'#f39c11',red:'#fe4c61',purple:'#9d3dcf',gold:'#e0a800'};
+                var lcX = String(u).toLowerCase();
+
+                // 1. 牌子颜色（独立设置的）
+                var gotB = '';
+                try{
+                    var bc = JSON.parse(localStorage.getItem('rjoi_badge_colors') || '{}') || {};
+                    for(var kk in bc){ if(kk.toLowerCase() === lcX){ gotB = String(bc[kk] || ''); } }
+                }catch(e1){}
+
+                if(gotB && CM2[gotB]){
+                    tagBg = CM2[gotB];
+                }else{
+                    // 2. 没设牌子颜色 → 跟随用户名颜色
+                    var gotN = '';
+                    try{
+                        var tc = JSON.parse(localStorage.getItem('rjoi_tag_colors') || '{}') || {};
+                        for(var kk2 in tc){ if(kk2.toLowerCase() === lcX){ gotN = String(tc[kk2] || ''); } }
+                    }catch(e2){}
+
+                    if(gotN && CM2[gotN]){
+                        tagBg = CM2[gotN];
+                    }else{
+                        // 3. 兜底：直接取用户名元素的实际颜色
+                        try{
+                            var nmEl = document.getElementById('pfName');
+                            if(nmEl){
+                                var cc2 = window.getComputedStyle(nmEl).color || '';
+                                var mm2 = cc2.match(/rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+                                if(mm2){
+                                    tagBg = 'rgb(' + mm2[1] + ',' + mm2[2] + ',' + mm2[3] + ')';
+                                }
+                            }
+                        }catch(e3){}
+                    }
+                }
             }catch(e){}
 
             if(showTag){
                 tg.textContent = showTag;
                 tg.style.setProperty('display', 'inline-block', 'important');
-                tg.style.setProperty('background', tagBg, 'important');
+
+                // 牌子背景：独立牌子颜色 > 用户名颜色 > 默认
+                var _finalBg = tagBg;
+                try{
+                    var _CM = {gray:'#bfbfbf',cyan:'#22c3e6',blue:'#0e90d2',green:'#52c41a',
+                               orange:'#f39c11',red:'#fe4c61',purple:'#9d3dcf',gold:'#e0a800'};
+                    var _lc2 = String(u || '').toLowerCase();
+                    var _bc = JSON.parse(localStorage.getItem('rjoi_badge_colors') || '{}') || {};
+                    var _tc = JSON.parse(localStorage.getItem('rjoi_tag_colors') || '{}') || {};
+                    var _gotB = '', _gotN = '';
+                    for(var _k1 in _bc){ if(_k1.toLowerCase() === _lc2){ _gotB = String(_bc[_k1] || ''); } }
+                    for(var _k2 in _tc){ if(_k2.toLowerCase() === _lc2){ _gotN = String(_tc[_k2] || ''); } }
+
+                    if(_gotB && _CM[_gotB]){
+                        _finalBg = _CM[_gotB];              // 1. 牌子颜色
+                    }else if(_gotN && _CM[_gotN]){
+                        _finalBg = _CM[_gotN];              // 2. 跟随用户名颜色
+                    }else if(nmEl){
+                        var _cc = window.getComputedStyle(nmEl).color || '';
+                        if(_cc && _cc !== 'rgba(0, 0, 0, 0)') _finalBg = _cc;   // 3. 实际渲染色
+                    }
+                }catch(e){}
+
+                tg.style.setProperty('background', _finalBg, 'important');
                 tg.style.setProperty('color', '#fff', 'important');
             }else{
                 tg.style.setProperty('display', 'none', 'important');
@@ -1370,7 +1480,10 @@ window.pfViewUser = pfViewUser;
     }
 
     window.__pfPaintName = paint;
-    setTimeout(paint, 100);
+    [0, 100, 400, 1000, 2000, 3500].forEach(function(ms){
+        setTimeout(function(){ try{ paint(); }catch(e){ console.warn('[pfPaint]', e); } }, ms);
+    });
+    setInterval(function(){ try{ paint(); }catch(e){} }, 3000);
     setTimeout(paint, 500);
     setTimeout(paint, 1500);
 
@@ -1550,5 +1663,142 @@ window.pfViewUser = pfViewUser;
     console.log('[avatar] 头像上传已就绪');
 })();
 </script>
+<script>
+// ==================== 个人主页实时刷新引擎 ====================
+(function(){
+    function rd(k, d){
+        try{ var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; }
+        catch(e){ return d; }
+    }
+
+    var KEYS = [
+        'rjoi_user','rjoi_uid','rjoi_accounts','rjoi_admins','rjoi_tags',
+        'rjoi_tag_colors','rjoi_badge_colors','rjoi_user_rating',
+        'rjoi_submissions','rjoi_submitted_solutions','rjoi_approved_solutions',
+        'rjoi_handled_solutions','rjoi_pending_solutions','rjoi_notices'
+    ];
+
+    function sig(){
+        var out = '';
+        for(var i = 0; i < KEYS.length; i++){
+            var v = '';
+            try{ v = localStorage.getItem(KEYS[i]) || ''; }catch(e){}
+            out += v.length + ':' + v.slice(0, 24) + v.slice(-24) + '|';
+        }
+        try{
+            var sk = [];
+            for(var j = 0; j < localStorage.length; j++){
+                var k = localStorage.key(j) || '';
+                if(k.indexOf('rjoi_signup_') === 0) sk.push(k);
+            }
+            sk.sort();
+            out += 'S:' + sk.join(',');
+        }catch(e){}
+        return out;
+    }
+
+    // ---------- 统计数字 ----------
+    function updateStats(){
+        var u = '';
+        try{ u = String((window.pfViewUser ? window.pfViewUser() : (localStorage.getItem('rjoi_user') || '')) || '').toLowerCase(); }catch(e){}
+        if(!u) return;
+
+        // 已通过（approved 里属于他）
+        var appr = 0, solTotal = 0;
+        var ap = rd('rjoi_approved_solutions', {});
+        Object.keys(ap).forEach(function(pid){
+            (ap[pid] || []).forEach(function(r){
+                if(String(r.user || '').toLowerCase() === u){ appr++; solTotal++; }
+            });
+        });
+
+        // 待审核 + 驳回（submitted 里属于他，且不在 approved 的）
+        var sub = rd('rjoi_submitted_solutions', {});
+        var handled = rd('rjoi_handled_solutions', {});
+        var pending = 0;
+        Object.keys(sub).forEach(function(pid){
+            (sub[pid] || []).forEach(function(r){
+                if(String(r.user || '').toLowerCase() !== u) return;
+                var key = String(r.key || r.id || '');
+                var done = (handled[pid] || []).some(function(h){
+                    return String(h).split('|R:')[0] === key;
+                });
+                solTotal++;
+                if(!done) pending++;
+            });
+        });
+
+        // 提交总数
+        var subs = 0;
+        var sm = rd('rjoi_submissions', {});
+        Object.keys(sm).forEach(function(pid){
+            (sm[pid] || []).forEach(function(r){
+                if(String(r.user || '').toLowerCase() === u) subs++;
+            });
+        });
+
+        // 参加比赛
+        var ct = 0;
+        try{
+            var signed = {};
+            for(var i = 0; i < localStorage.length; i++){
+                var k = localStorage.key(i) || '';
+                if(k.indexOf('rjoi_signup_') !== 0) continue;
+                if(k.slice(-u.length - 1).toLowerCase() !== '_' + u) continue;
+                ct++;
+            }
+        }catch(e){}
+
+        var map = { '\u5df2\u901a\u8fc7': appr, '\u63d0\u4ea4\u603b\u6570': subs, '\u53c2\u52a0\u6bd4\u8d5b': ct, '\u9898\u89e3': solTotal };
+        var cells = document.querySelectorAll('.stats .stat');
+        Array.prototype.forEach.call(cells, function(cell){
+            var b = cell.querySelector('b');
+            var sp = cell.querySelector('span');
+            if(!b || !sp) return;
+            var label = String(sp.textContent || '').trim();
+            var want = map[label];
+            if(want == null) return;
+            var txt = String(want);
+            if(b.textContent !== txt) b.textContent = txt;
+        });
+    }
+
+    function refreshAllLocal(){
+        try{ if(typeof window.__pfPaintName === 'function') window.__pfPaintName(); }catch(e){}
+        try{ if(typeof window.__pfRenderAll === 'function') window.__pfRenderAll(); }catch(e){}
+        try{ updateStats(); }catch(e){}
+    }
+
+    var last = '';
+    var busy = false;
+
+    function run(force){
+        if(busy) return;
+        var now = '';
+        try{ now = sig(); }catch(e){ return; }
+        if(!force && now === last) return;
+        last = now;
+        busy = true;
+        try{ refreshAllLocal(); }catch(e){ console.warn('[pfLive]', e); }
+        finally{ busy = false; }
+    }
+
+    window.__pfLiveRefresh = function(){ run(true); };
+
+    setInterval(function(){ run(false); }, 2000);
+    window.addEventListener('focus', function(){ run(true); });
+    document.addEventListener('visibilitychange', function(){
+        if(document.visibilityState === 'visible') run(true);
+    });
+    window.addEventListener('storage', function(){ run(true); });
+
+    [50, 200, 600, 1200, 2500].forEach(function(ms){
+        setTimeout(function(){ run(true); }, ms);
+    });
+
+    console.log('[pfLive] \u4e2a\u4eba\u4e3b\u9875\u5b9e\u65f6\u5237\u65b0\u5df2\u542f\u52a8');
+})();
+</script>
+
 </body>
 </html>

@@ -1112,6 +1112,12 @@ input.reg-err{border-color:#e04b4b!important;background:#fff5f5!important}
 .sl-item:hover{background:#fafbfd}
 .sl-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sl-title{font-size:15.5px;font-weight:600;color:#16233a;line-height:1.5}
+.sl-no{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:26px;height:20px;padding:0 6px;margin-right:2px;
+    border-radius:4px;background:#eef3fb;color:#3a7bd5;
+    font-size:12px;font-weight:700;font-family:ui-monospace,monospace;
+}
 .sl-meta{display:flex;align-items:center;gap:14px;margin-top:7px;font-size:12.5px;color:#98a2b3}
 .sl-badge{
     display:inline-flex;align-items:center;
@@ -1154,6 +1160,23 @@ input.reg-err{border-color:#e04b4b!important;background:#fff5f5!important}
 .pd-row{border-bottom:1px solid #f4f6f9}
 .pd-row:hover{background:#fafbfd}
 .pd-table td{padding:12px 18px}
+
+/* 展开预览行：必须左对齐，不能被 td:last-child 的 right 带偏 */
+.pd-table tr.pd-prev-row > td{
+    text-align: left !important;
+    padding: 0 18px 12px !important;
+    background: #fff !important;
+}
+.pd-table tr.pd-prev-row > td > div{
+    text-align: left !important;
+}
+.pd-table tr.pd-prev-row > td > div p,
+.pd-table tr.pd-prev-row > td > div h1,
+.pd-table tr.pd-prev-row > td > div h2,
+.pd-table tr.pd-prev-row > td > div h3,
+.pd-table tr.pd-prev-row > td > div li{
+    text-align: left !important;
+}
 .pd-title{font-weight:500;color:#16233a}
 .pd-acts{display:flex;gap:6px;flex-wrap:wrap}
 .pd-btn{
@@ -5481,21 +5504,9 @@ window.__goAvatar = function(ev, el){
 
 // 题解卡片点赞数（优先用 rjoi_article_likes）
 window.slLikeCount = function(i, rec){
-    try{
-        var cache = window.__slCache || {};
-        var pid = cache.pid || window.currentPid || '';
-        // 算出这篇的全局编号
-        var no = 0;
-        if(typeof window.articleNoOf === 'function' && rec){
-            no = window.articleNoOf(pid, rec.title, rec.user, rec.time);
-        }
-        if(no > 0){
-            var lo = JSON.parse(localStorage.getItem('rjoi_article_likes') || '{}') || {};
-            var arr = lo[String(no)] || [];
-            if(arr.length) return arr.length;
-        }
-    }catch(e){}
-    return parseInt(rec && rec.likes, 10) || 0;
+    if(!rec) return 0;
+    if(Array.isArray(rec.likedBy)) return rec.likedBy.length;
+    return parseInt(rec.likes, 10) || 0;
 };
 
 
@@ -8201,36 +8212,117 @@ function renderSolutionPage(pid){
     if(!box) return;
     if(!pid){ box.innerHTML = '<div class="sl-empty">未指定题目</div>'; return; }
 
+    // 自动修复：articleNo 重复就按时间重排
+    try{
+        var _ap = rjRead('rjoi_approved_solutions', {});
+        var _lst = _ap[pid] || [];
+        if(_lst.length > 1){
+            var _nos = {}, _dup = false;
+            _lst.forEach(function(x){
+                var nn = parseInt(x.articleNo, 10) || 0;
+                if(_nos[nn]) _dup = true;
+                _nos[nn] = 1;
+            });
+            if(_dup){
+                _lst.sort(function(a, b){
+                    return String(a.time||'').localeCompare(String(b.time||''));
+                });
+                _lst.forEach(function(x, ix){ x.articleNo = ix + 1; });
+                _ap[pid] = _lst;
+                rjWrite('rjoi_approved_solutions', _ap);
+                console.log('[fix] articleNo 重排完成');
+            }
+        }
+    }catch(e){}
+
     var list = slMakeSolutions(pid);
     var approved = pdGetApproved(pid);
     var seen = {};
-    function add(rec, isAppr){
-        var k = pdRecKey(rec);
+    var _seqNo = 0;
+    function add(rec, isAppr, arrIdx){
+        // 用「来源区 + 数组下标」去重，绝不按内容合并（否则同时间同正文会被吞）
+        var k = (isAppr ? 'A' : 'S') + '#' + (typeof arrIdx === 'number' ? arrIdx : (_seqNo++)) + '#' + pdRecKey(rec);
         if(seen[k]) return;
         seen[k] = 1;
+        _seqNo++;
         var item = {
-            key: k, user: rec.user || '', title: rec.title || '(无标题)',
+            key: k, pdKey: pdRecKey(rec),
+            user: rec.user || '', title: rec.title || '(无标题)',
             time: rec.time || '', body: rec.body || '',
-            likes: parseInt(rec.likes, 10) || 0,
-            top: (rec.top === undefined || rec.top === null) ? 2 : (parseInt(rec.top,10) || 0),
+            likes: (function(){
+                // 只读记录自身的 likedBy（不看 articleNo，避免串号）
+                if(Array.isArray(rec.likedBy)) return rec.likedBy.length;
+                return parseInt(rec.likes, 10) || 0;
+            })(),
+            likedBy: (Array.isArray(rec.likedBy) ? rec.likedBy.slice() : []),
+            top: (function(){
+                // 只认 pin（新通过/置顶写的字段）
+                return parseInt(rec.pin, 10) || 0;
+            })(),
+            articleNo: parseInt(rec.articleNo, 10) || 0,
             approved: !!isAppr
         };
         applyLikeState(item);
         list.push(item);
     }
-    // 已通过：所有人可见
-    approved.forEach(function(r){ add(r, true); });
+    // 已通过：所有人可见（传数组下标，保证每条都进列表）
+    approved.forEach(function(r, ri){ add(r, true, ri); });
 
     // 待审核题解：不在题解页展示（只在「待审核」页面处理）
     // 以前作者本人和管理员能在这里看到自己的待审题解，现在取消
     // pdGetSubmitted(pid).forEach(function(r){ add(r, false); });
 
-    // 排序：置顶量 + 点赞×0.1
+    // 排序：只按置顶级别（点赞不影响排序，保证编号稳定），同级按时间升序
     list.sort(function(a, b){
-        var wa = (a.top || 0) + (parseInt(a.likes,10)||0) * 0.1;
-        var wb = (b.top || 0) + (parseInt(b.likes,10)||0) * 0.1;
-        return wb - wa;
+        var wa = parseInt(a.top, 10) || 0;
+        var wb = parseInt(b.top, 10) || 0;
+        if(wa !== wb) return wb - wa;
+        return String(a.time || '').localeCompare(String(b.time || ''));
     });
+
+    // 按显示顺序统一编号 1..N（重排存储但绝不丢记录）
+    try{
+        var _ap2 = rjRead('rjoi_approved_solutions', {});
+        var _arr = _ap2[pid] || [];
+
+        if(_arr.length){
+            // key -> 记录队列（同 key 多条也能按序取）
+            var _pool = {};
+            _arr.forEach(function(r){
+                var kk = pdRecKey(r);
+                if(!_pool[kk]) _pool[kk] = [];
+                _pool[kk].push(r);
+            });
+
+            var _ordered = [];
+            list.forEach(function(it){
+                var bucket = _pool[it.pdKey];
+                if(bucket && bucket.length){
+                    _ordered.push(bucket.shift());
+                }
+            });
+            // 剩余未匹配的记录全部保留在末尾（绝不丢弃）
+            Object.keys(_pool).forEach(function(kk){
+                (_pool[kk] || []).forEach(function(r){ _ordered.push(r); });
+            });
+
+            var _changed = false;
+            _ordered.forEach(function(r, ix){
+                if(parseInt(r.articleNo, 10) !== ix + 1){ r.articleNo = ix + 1; _changed = true; }
+            });
+            if(_ordered.length !== _arr.length) _changed = true;
+
+            if(_changed){
+                _ap2[pid] = _ordered;
+                rjWrite('rjoi_approved_solutions', _ap2);
+                console.log('[slNo] 编号已同步 1..' + _ordered.length);
+            }
+        }
+
+        // 显示号 = 显示顺序
+        list.forEach(function(it, ix){ it.no = ix + 1; });
+    }catch(e){ console.warn('[slNo]', e); }
+
     window.__slCache = { pid: pid, list: list };
 
     var me = '';
@@ -8255,11 +8347,16 @@ function renderSolutionPage(pid){
         if(isMine) badge += '<span class="sl-badge sl-badge-ok">我的题解</span>';
         if(s.approved) badge += '<span class="sl-badge sl-badge-pub">公开</span>';
         else if(isMine) badge += '<span class="sl-badge sl-badge-wait">待审核</span>';
-        if(adm){
-            var autoTop = ((s.top === undefined ? 2 : s.top) + (parseInt(s.likes,10)||0) * 0.1);
+        // 置顶徽章：只有真正设过置顶（pin>0）才显示
+        var _topLv = parseInt(s.pin, 10) || parseInt(s.top, 10) || 0;
+        if(_topLv > 0){
+            var likeN = parseInt(s.likes, 10) || 0;
+            var autoTop = _topLv + likeN * 0.1;
             badge += '<span class="sl-badge sl-badge-top">置顶 ' + autoTop.toFixed(1) + '</span>';
         }
-        h += '<div class="sl-item" data-si="' + i + '" data-aid="' + (i + 1) + '" id="sol-' + (i + 1) + '">' +
+        h += '<div class="sl-item" data-si="' + i + '" data-aid="' + (i + 1) + '" id="sol-' + (i + 1) + '"' +
+             ' data-art="' + (s.articleNo || '') + '"' +
+             ' style="cursor:pointer" onclick="window.slItemClick(event,' + i + ')">' +
              '<div class="sl-head">' +
                '<span class="sl-title">' + renderTitleHtml(s.title) + '</span>' +
                badge +
@@ -8267,10 +8364,15 @@ function renderSolutionPage(pid){
              '<div class="sl-meta">' +
                '<span>' + userLink(s.user) + '</span>' +
                '<span>' + s.time + '</span>' +
-               '<span>' + window.slLikeCount(i, s) + ' 点赞</span>' +
+               '<span>' + (parseInt(s.likes, 10) || 0) + ' 点赞</span>' +
                '<a href="javascript:void(0)" class="sl-expand" title="展开/收起正文" ' +
-                 'onclick="event.preventDefault();event.stopPropagation();slToggleBody(this,' + i + ')">' +
-                 '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>' +
+                 'onclick="event.preventDefault();event.stopPropagation();slToggleBody(this,' + i + ')" ' +
+                 'style="display:inline-flex;align-items:center;justify-content:center;' +
+                 'width:24px;height:24px;flex:0 0 auto;margin-left:2px;border-radius:6px;' +
+                 'border:1px solid #e2e9f3;background:#f7fafd;color:#5b6577;' +
+                 'text-decoration:none;cursor:pointer;white-space:nowrap">' +
+                 '<svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:currentColor;' +
+                 'stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M6 9l6 6 6-6"/></svg>' +
                '</a>' +
              '</div>' +
              '</div>';
@@ -8451,12 +8553,15 @@ function renderPendingPage(pid){
     list.forEach(function(r, i){
         var _body = String(r.body || r.content || '').replace(/"/g, '&quot;');
         h += '<tr class="pd-row pd-row-main" data-body="' + _body + '">' +
-            '<td class="pd-title">' + renderTitleHtml(r.title) + '</td>' +
+            '<td class="pd-title" style="cursor:pointer" title="点击展开/收起正文" ' +
+              'onclick="window.pdTogglePreview(this,' + i + ')">' +
+              renderTitleHtml(r.title) +
+            '</td>' +
             '<td>' + userLink(r.user) + '</td>' +
             '<td style="color:#98a2b3">' + r.time + '</td>' +
             '<td><div class="pd-acts">' +
               '<a href="javascript:void(0)" class="pd-btn pd-enter" onclick="window.pdEnterColumn(this,' + i + ',\'' + String(r.pid || '') + '\')">进入专栏</a>' +
-              '<a href="javascript:void(0)" class="pd-btn pd-pass" onclick="window.pdPass(this,' + i + ',2)">通过</a>' +
+              '<a href="javascript:void(0)" class="pd-btn pd-pass" onclick="window.pdPass(this,' + i + ',0)">通过</a>' +
               '<a href="javascript:void(0)" class="pd-btn pd-pin" onclick="window.pdPass(this,' + i + ',1)">置顶1</a>' +
               '<a href="javascript:void(0)" class="pd-btn pd-pin" onclick="window.pdPass(this,' + i + ',2)">置顶2</a>' +
               '<a href="javascript:void(0)" class="pd-btn pd-pin" onclick="window.pdPass(this,' + i + ',3)">置顶3</a>' +
@@ -8468,6 +8573,55 @@ function renderPendingPage(pid){
     box.innerHTML = h;
 }
 window.renderPendingPage = renderPendingPage;
+
+// 点标题行内展开正文预览
+window.pdTogglePreview = function(td, i){
+    var tr = td && td.closest ? td.closest('tr') : null;
+    if(!tr) return;
+
+    var next = tr.nextElementSibling;
+    if(next && next.classList && next.classList.contains('pd-prev-row')){
+        next.remove();
+        var c0 = td.querySelector('.pd-prev-caret');
+        if(c0) c0.textContent = '\u25BC';
+        return;
+    }
+
+    var grid = tr.parentNode;
+    var rows = Array.prototype.slice.call(grid.querySelectorAll('tr.pd-row-main'));
+    var idx = rows.indexOf(tr);
+    var cache = window.__pdCache || {};
+    var rec = (cache.list || [])[idx] || null;
+    var raw = (rec && rec.raw) || rec || {};
+    var body = String(raw.body || raw.content || rec && rec.body || rec && rec.content || '');
+
+    var tr2 = document.createElement('tr');
+    tr2.className = 'pd-prev-row';
+    var td2 = document.createElement('td');
+    td2.colSpan = 4;
+    td2.style.cssText = 'padding:0;border:0;text-align:left';
+    var div = document.createElement('div');
+    div.style.cssText = 'margin:0 0 6px;padding:14px 16px;background:#fafcff;' +
+        'border:1px solid #eef2f7;border-radius:8px;font-size:13.5px;line-height:1.9;color:#22272e;' +
+        'text-align:left';
+
+    if(!body.trim()){
+        div.innerHTML = '<span style="color:#b8c0cc">这篇题解还没有正文</span>';
+    }else if(typeof window.mdToHtml === 'function'){
+        try{ div.innerHTML = window.mdToHtml(body); }
+        catch(e){ div.style.whiteSpace = 'pre-wrap'; div.textContent = body; }
+    }else{
+        div.style.whiteSpace = 'pre-wrap';
+        div.textContent = body;
+    }
+
+    td2.appendChild(div);
+    tr2.appendChild(td2);
+    tr.parentNode.insertBefore(tr2, tr.nextSibling);
+
+    var c1 = td.querySelector('.pd-prev-caret');
+    if(c1) c1.textContent = '\u25B2';
+};
 
 window.pdPass = function(el, i, top){
     // 防抖：仅 100ms（防双击，不影响连续操作）
@@ -8493,12 +8647,24 @@ window.pdPass = function(el, i, top){
     var _user  = _raw.user  || rec.user  || '';
     var _time  = _raw.time  || _raw.date || rec.time || '';
 
-    all[pid].unshift({
+    all[pid].push({
         key: pdRecKey(_raw) || pdRecKey(rec),
         id:  pdRecKey(_raw) || pdRecKey(rec),
         user: _user, title: _title,
         body: _body, time: _time,
-        likes: 0, views: 0, top: top || 2, approved: true
+        likes: 0, views: 0,
+        pin: (parseInt(top, 10) > 0 ? parseInt(top, 10) : 0),   // 通过 = 不置顶
+        approved: true,
+        articleNo: (function(){
+            var mx = 0;
+            Object.keys(all).forEach(function(k){
+                (all[k] || []).forEach(function(y){
+                    var v = parseInt(y && y.articleNo, 10) || 0;
+                    if(v > mx) mx = v;
+                });
+            });
+            return mx + 1;
+        })()
     });
     rjWrite('rjoi_approved_solutions', all);
 
@@ -8852,14 +9018,13 @@ function likeKeyOf(rec){
 window.likeKeyOf = likeKeyOf;
 
 function applyLikeState(rec){
+    // 点赞唯一事实源：记录自身的 likedBy
+    // （不再读 rjoi_like_state / rjoi_article_likes，避免串号）
     if(!rec) return rec;
-    var st = rjRead('rjoi_like_state', {});
-    var k = likeKeyOf(rec);
-    var entry = st[k];
-    if(entry && Array.isArray(entry.users)){
-        var base = (typeof entry.base === 'number') ? entry.base : 0;
-        rec.likes = base + entry.users.length;
+    if(Array.isArray(rec.likedBy)){
+        rec.likes = rec.likedBy.length;
     }else{
+        rec.likedBy = [];
         rec.likes = parseInt(rec.likes, 10) || 0;
     }
     return rec;
@@ -8940,10 +9105,34 @@ function pushUrl(query){
     try{
         var u = location.pathname + (q ? ('?' + q) : '');
         history.pushState({}, '', u);
-    }catch(e){}
+    }catch(e){
+        // file:// 下 pushState 可能失败 → 用 hash 兜底
+        try{ location.hash = q || ''; }catch(e2){}
+    }
+    // 再兜底：把当前页面记到 sessionStorage
+    try{ sessionStorage.setItem('rjoiLastQuery', q); }catch(e){}
+
     window.__navUrl = location.href;
     return true;
 }
+
+// 读取当前路由参数（支持 search、hash、sessionStorage）
+function readRouteQuery(){
+    var q = '';
+    try{
+        q = String(location.search || '').replace(/^\?/, '');
+    }catch(e){}
+    if(!q){
+        try{
+            q = String(location.hash || '').replace(/^#/, '');
+        }catch(e){}
+    }
+    if(!q){
+        try{ q = String(sessionStorage.getItem('rjoiLastQuery') || ''); }catch(e){}
+    }
+    return q;
+}
+window.readRouteQuery = readRouteQuery;
 
 // 诊断：在 Console 运行 window.showUrlLog() 查看谁在改 URL
 window.showUrlLog = function(){
@@ -11167,7 +11356,7 @@ function applyRoute(push){
     }
     // file:// 协议下用 ?home / ?contests 这类查询参数
     else if(location.protocol === 'file:'){
-        var q = location.search.replace('?', '');
+        var q = readRouteQuery();
         // ?edit-P18108
         if(q.indexOf('edit-') === 0){
             window.__pendingEdit = decodeURIComponent(q.replace('edit-', ''));
@@ -14740,7 +14929,7 @@ setTimeout(function(){ try{ cpCleanContestPageEditors(); }catch(e){} }, 2000);
     [0, 30, 80, 150, 300, 500, 800, 1200, 2000, 3000].forEach(function(ms){
         setTimeout(run, ms);
     });
-    setInterval(run, 1200);
+    // 已停用：改用事件驱动
 })();
 </script>
 
@@ -14779,7 +14968,7 @@ setTimeout(function(){ try{ cpCleanContestPageEditors(); }catch(e){} }, 2000);
     [0, 50, 150, 300, 600, 1000, 2000, 3000].forEach(function(ms){
         setTimeout(function(){ forceUid(); showMgr(); render(); }, ms);
     });
-    setInterval(function(){ showMgr(); render(); }, 1000);
+    // 已停用：强制渲染会导致表格闪烁
 
     // 点击「用户管理」后强制渲染
     document.addEventListener('click', function(e){
@@ -14795,416 +14984,8 @@ setTimeout(function(){ try{ cpCleanContestPageEditors(); }catch(e){} }, 2000);
 })();
 </script>
 
-<script>
-// ==================== 强制切换到用户管理页 ====================
-(function(){
-    function forceShow(){
-        var page = document.getElementById('page-usermgr');
-        if(!page) return false;
 
-        // 强制加 active，去掉其他页面的 active
-        document.querySelectorAll('.page').forEach(function(p){
-            if(p !== page) p.classList.remove('active');
-        });
-        page.classList.add('active');
 
-        // 强制显示
-        page.style.setProperty('display', 'block', 'important');
-
-        // 渲染表格
-        var box = document.getElementById('umBody');
-        if(box && !box.querySelector('table')){
-            try{
-                if(typeof window.renderUserMgr === 'function') window.renderUserMgr();
-            }catch(e){ console.error('[forcePage]', e); }
-        }
-        return true;
-    }
-
-    // 点击「用户管理」
-    document.addEventListener('click', function(e){
-        var t = e.target;
-        if(!t || !t.closest) return;
-
-        var link = t.closest('#topUserMgr');
-        if(!link) return;
-
-        e.preventDefault();
-        e.stopPropagation();
-
-        forceShow();
-        [10, 50, 120, 300, 600, 1000, 2000].forEach(function(ms){
-            setTimeout(forceShow, ms);
-        });
-        console.log('[forcePage] 已切换到用户管理');
-    }, true);
-
-    // URL 含 usermgr 时强制显示
-    if(location.search.indexOf('usermgr') >= 0 || location.hash.indexOf('usermgr') >= 0){
-        forceShow();
-        [50, 200, 500, 1000].forEach(function(ms){ setTimeout(forceShow, ms); });
-    }
-
-    console.log('[forcePage] 就绪');
-})();
-</script>
-<script>
-// ==================== 强制渲染用户管理表 ====================
-(function(){
-    var CN = {
-        gray:'#bfbfbf', cyan:'#22c3e6', blue:'#0e90d2', green:'#52c41a',
-        orange:'#f39c11', red:'#fe4c61', purple:'#9d3dcf', gold:'#e0a800'
-    };
-    var CN_NAME = {
-        '':'默认', gray:'灰', cyan:'青', blue:'蓝', green:'绿',
-        orange:'橙', red:'红', purple:'紫', gold:'金'
-    };
-    var COLORS = [
-        ['',       '#ffffff', '默认'],
-        ['gray',   '#bfbfbf', '灰色'],
-        ['blue',   '#0e90d2', '蓝色'],
-        ['green',  '#52c41a', '绿色'],
-        ['orange', '#f39c11', '橙色'],
-        ['red',    '#fe4c61', '红色'],
-        ['cyan',   '#22c3e6', '青色'],
-        ['purple', '#9d3dcf', '紫色'],
-        ['gold',   '#e0a800', '金色']
-    ];
-
-    function rd(k, d){
-        try{ var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; }
-        catch(e){ return d; }
-    }
-    function readArr(k){
-        var v = rd(k, []);
-        if(Array.isArray(v)) return v;
-        if(v && typeof v === 'object'){
-            var out = [];
-            Object.keys(v).forEach(function(key){
-                var it = v[key];
-                out.push((it && typeof it === 'object') ? it : { user: key, uid: it });
-            });
-            return out;
-        }
-        return [];
-    }
-    function esc(s){
-        return String(s == null ? '' : s)
-            .replace(/&/g,'&amp;').replace(/</g,'&lt;')
-            .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
-
-    function isAdmName(name){
-        var lc = String(name || '').toLowerCase();
-        if(lc === 'ai_god') return true;
-        var g = readArr('rjoi_admins');
-        for(var i = 0; i < g.length; i++){
-            if(String(g[i]).toLowerCase() === lc) return true;
-        }
-        return false;
-    }
-    function nameColor(name){
-        var lc = String(name || '').toLowerCase();
-        var cols = rd('rjoi_tag_colors', {});
-        if(cols && typeof cols === 'object'){
-            for(var k in cols){
-                if(k.toLowerCase() === lc && CN[cols[k]]) return CN[cols[k]];
-            }
-        }
-        return isAdmName(name) ? '#9d3dcf' : '#22c3e6';
-    }
-    function colOf(name){
-        var lc = String(name || '').toLowerCase();
-        var cols = rd('rjoi_tag_colors', {});
-        if(cols && typeof cols === 'object'){
-            for(var k in cols){
-                if(k.toLowerCase() === lc) return String(cols[k] || '');
-            }
-        }
-        return '';
-    }
-    function badgeColor(name){
-        var lc = String(name || '').toLowerCase();
-        var cols = rd('rjoi_badge_colors', {});
-        if(cols && typeof cols === 'object'){
-            for(var k in cols){
-                if(k.toLowerCase() === lc && CN[cols[k]]) return CN[cols[k]];
-            }
-        }
-        return isAdmName(name) ? '#993ED2' : '#8a94a6';
-    }
-    function badgeText(name){
-        var lc = String(name || '').toLowerCase();
-        var t = rd('rjoi_tags', {});
-        if(t && typeof t === 'object'){
-            for(var k in t){
-                if(k.toLowerCase() === lc) return String(t[k] || '');
-            }
-        }
-        return '';
-    }
-    function ratingOf(name){
-        var lc = String(name || '').toLowerCase();
-        var r = rd('rjoi_user_rating', {});
-        if(r && typeof r === 'object'){
-            for(var k in r){
-                if(k.toLowerCase() === lc) return parseInt(r[k], 10) || 0;
-            }
-        }
-        return 0;
-    }
-
-    function render(){
-        var box = document.getElementById('umBody');
-        if(!box) return;
-        if(box.querySelector('table')) return;
-
-        var me = String(localStorage.getItem('rjoi_user') || '').trim();
-        var myUid = String(localStorage.getItem('rjoi_uid') || '').trim();
-        var isRoot = (myUid === '1') || (me.toLowerCase() === 'ai_god');
-
-        if(!isRoot){
-            box.innerHTML = '<div style="padding:40px;text-align:center;color:#98a2b3">只有编号 1 的管理员可以管理其他用户</div>';
-            return;
-        }
-
-        var accs = readArr('rjoi_accounts');
-        if(!accs.length){
-            box.innerHTML = '<div style="padding:40px;text-align:center;color:#98a2b3">还没有注册过的用户</div>';
-            return;
-        }
-
-        accs.sort(function(a, b){
-            return (parseInt(a.uid, 10) || 0) - (parseInt(b.uid, 10) || 0);
-        });
-
-        var h = '<table class="lg-table"><thead><tr>' +
-                '<th style="width:56px">编号</th>' +
-                '<th>用户名</th>' +
-                '<th style="width:120px">状态</th>' +
-                '<th style="width:100px">等级分</th>' +
-                '<th style="width:210px">牌子</th>' +
-                '<th style="width:120px">操作</th>' +
-                '</tr></thead><tbody>';
-
-        accs.forEach(function(a){
-            var name = String(a.user || '');
-            var uid  = String(a.uid || '');
-            var lc   = name.toLowerCase();
-            var adm  = isAdmName(name);
-            var self = (lc === me.toLowerCase());
-            var nc   = nameColor(name);
-            var bc   = badgeColor(name);
-            var bt   = badgeText(name) || (adm ? '管理员' : '');
-            var rt   = ratingOf(name);
-            var cur  = colOf(name);
-
-            var nameSw = '', badgeSw = '';
-            COLORS.forEach(function(c){
-                nameSw += '<span class="um-sw' + (cur === c[0] ? ' on' : '') + '" ' +
-                          'data-color="' + c[0] + '" data-user="' + esc(name) + '" data-target="name" ' +
-                          'title="' + c[2] + '" style="background:' + c[1] + '" ' +
-                          'onclick="window.__umPick(this)"></span>';
-                badgeSw += '<span class="um-sw' +
-                          '" data-color="' + c[0] + '" data-user="' + esc(name) + '" data-target="badge" ' +
-                          'title="' + c[2] + '" style="background:' + c[1] + '" ' +
-                          'onclick="window.__umPick(this)"></span>';
-            });
-
-            h += '<tr>' +
-                 '<td style="font-family:ui-monospace,Consolas,monospace">' + esc(uid) + '</td>' +
-                 '<td style="text-align:left">' +
-                   '<a href="javascript:void(0)" onclick="window.open(\'profile.html?user=' + encodeURIComponent(name) + '\',\'_blank\')" ' +
-                   'style="color:' + nc + ';font-weight:' + (adm ? '600' : '500') + ';text-decoration:none">' + esc(name) + '</a>' +
-                   (self ? ' <span style="color:#b8c0cc;font-size:11.5px">(你)</span>' : '') +
-                   '<span class="um-color-pick" title="用户名颜色">' +
-                     '<span class="um-color-dot" style="background:' + nc + '"></span>' +
-                     '<span class="um-color-label" style="color:' + nc + '">' + (CN_NAME[cur] || '默认') + '</span>' +
-                     '<span class="um-color-arrow"></span>' +
-                     '<span class="um-color-menu">' + nameSw + '</span>' +
-                   '</span>' +
-                 '</td>' +
-                 '<td>' + (adm
-                    ? '<span style="color:#993ED2;font-weight:600">管理员</span>'
-                    : '<span style="color:#98a2b3">普通用户</span>') + '</td>' +
-                 '<td><input type="number" class="um-rating-input" data-user="' + esc(name) + '" ' +
-                   'value="' + rt + '" placeholder="0" min="0" max="9999" ' +
-                   'onchange="window.__umRating(this)"></td>' +
-                 '<td>' +
-                   '<div class="um-tag-row">' +
-                     '<div class="um-tag-cell">' +
-                       '<input type="text" class="um-tag-input" data-user="' + esc(name) + '" ' +
-                       'value="' + esc(bt) + '" placeholder="' + (adm ? '管理员' : '无') + '" ' +
-                       'onchange="window.__umTag(this)">' +
-                     '</div>' +
-                     '<span class="um-color-pick" title="牌子颜色">' +
-                       '<span class="um-color-dot" style="background:' + bc + '"></span>' +
-                       '<span class="um-color-label" style="color:' + bc + '"></span>' +
-                       '<span class="um-color-arrow"></span>' +
-                       '<span class="um-color-menu">' + badgeSw + '</span>' +
-                     '</span>' +
-                   '</div>' +
-                 '</td>' +
-                 '<td>' + (self
-                    ? '<span style="color:#c8d0dc;font-size:12px">不可操作</span>'
-                    : (adm
-                        ? '<a class="um-btn um-revoke" onclick="window.__umRevoke(\'' + esc(name) + '\')">取消管理员</a>'
-                        : '<a class="um-btn um-grant" onclick="window.__umGrant(\'' + esc(name) + '\')">设为管理员</a>')) + '</td>' +
-                 '</tr>';
-        });
-
-        h += '</tbody></table>';
-        box.innerHTML = h;
-        console.log('[umForce] 渲染完成', accs.length, '个用户');
-    }
-
-    window.__umPick = function(el){
-        var name = el.getAttribute('data-user');
-        var color = el.getAttribute('data-color');
-        var target = el.getAttribute('data-target');
-        var key = (target === 'badge') ? 'rjoi_badge_colors' : 'rjoi_tag_colors';
-
-        var c = rd(key, {});
-        if(!c || typeof c !== 'object') c = {};
-        Object.keys(c).forEach(function(k){
-            if(k.toLowerCase() === name.toLowerCase()) delete c[k];
-        });
-        if(color) c[name] = color;
-        localStorage.setItem(key, JSON.stringify(c));
-
-        var box = document.getElementById('umBody');
-        if(box) box.innerHTML = '';
-        render();
-        console.log('[umForce]', name, target, '->', color || 'default');
-    };
-
-    window.__umRating = function(el){
-        var name = el.getAttribute('data-user');
-        var v = String(el.value || '').trim();
-        var r = rd('rjoi_user_rating', {});
-        if(!r || typeof r !== 'object') r = {};
-        Object.keys(r).forEach(function(k){
-            if(k.toLowerCase() === name.toLowerCase()) delete r[k];
-        });
-        if(v !== '' && !isNaN(parseInt(v, 10))) r[name] = parseInt(v, 10);
-        localStorage.setItem('rjoi_user_rating', JSON.stringify(r));
-        console.log('[umForce]', name, 'rating', r[name] || 0);
-    };
-
-    window.__umTag = function(el){
-        var name = el.getAttribute('data-user');
-        var v = String(el.value || '').trim();
-        var t = rd('rjoi_tags', {});
-        if(!t || typeof t !== 'object') t = {};
-        Object.keys(t).forEach(function(k){
-            if(k.toLowerCase() === name.toLowerCase()) delete t[k];
-        });
-        if(v) t[name] = v;
-        localStorage.setItem('rjoi_tags', JSON.stringify(t));
-        console.log('[umForce]', name, 'tag', v || 'empty');
-    };
-
-    window.__umGrant = function(name){
-        var g = readArr('rjoi_admins');
-        var has = false;
-        g.forEach(function(x){ if(String(x).toLowerCase() === name.toLowerCase()) has = true; });
-        if(!has) g.push(name);
-        localStorage.setItem('rjoi_admins', JSON.stringify(g));
-
-        try{
-            var all = rd('rjoi_notices', {});
-            if(!all || typeof all !== 'object') all = {};
-            var lc = name.toLowerCase();
-            if(!all[lc]) all[lc] = [];
-            all[lc].unshift({
-                kind: 'grant',
-                html: '你已被授予【管理员】权限',
-                time: new Date().toISOString().slice(0,16).replace('T',' ')
-            });
-            localStorage.setItem('rjoi_notices', JSON.stringify(all));
-        }catch(e){}
-
-        var box = document.getElementById('umBody');
-        if(box) box.innerHTML = '';
-        render();
-    };
-
-    window.__umRevoke = function(name){
-        var g = readArr('rjoi_admins').filter(function(x){
-            return String(x).toLowerCase() !== name.toLowerCase();
-        });
-        localStorage.setItem('rjoi_admins', JSON.stringify(g));
-
-        try{
-            var all = rd('rjoi_notices', {});
-            if(!all || typeof all !== 'object') all = {};
-            var lc = name.toLowerCase();
-            if(!all[lc]) all[lc] = [];
-            all[lc].unshift({
-                kind: 'revoke',
-                html: '你的【管理员】权限已被取消',
-                time: new Date().toISOString().slice(0,16).replace('T',' ')
-            });
-            localStorage.setItem('rjoi_notices', JSON.stringify(all));
-        }catch(e){}
-
-        var box = document.getElementById('umBody');
-        if(box) box.innerHTML = '';
-        render();
-    };
-
-    document.addEventListener('mouseover', function(e){
-        var t = e.target;
-        if(!t || !t.closest) return;
-        var btn = t.closest('.um-color-pick');
-        if(!btn) return;
-        var menu = btn.querySelector('.um-color-menu');
-        if(!menu) return;
-
-        menu.style.display = 'block';
-        menu.style.visibility = 'hidden';
-        var r = btn.getBoundingClientRect();
-        var mw = menu.offsetWidth, mh = menu.offsetHeight;
-        var left = r.right - mw, top = r.bottom + 2;
-        if(left < 6) left = 6;
-        if(left + mw > innerWidth - 6) left = innerWidth - mw - 6;
-        if(top + mh > innerHeight - 6) top = r.top - mh - 2;
-        menu.style.left = left + 'px';
-        menu.style.top = top + 'px';
-        menu.style.visibility = 'visible';
-    }, true);
-
-    document.addEventListener('mouseout', function(e){
-        var t = e.target;
-        if(!t || !t.closest) return;
-        var menu = t.closest('.um-color-menu');
-        if(!menu) return;
-        var to = e.relatedTarget;
-        if(to && menu.contains(to)) return;
-        setTimeout(function(){
-            if(!menu.matches(':hover')) menu.style.display = 'none';
-        }, 160);
-    }, true);
-
-    function go(){
-        var page = document.getElementById('page-usermgr');
-        if(!page) return;
-        if(!page.classList.contains('active')) return;
-        render();
-    }
-    [0, 120, 400, 900, 1800, 3000].forEach(function(ms){ setTimeout(go, ms); });
-    setInterval(go, 2000);
-
-    document.addEventListener('click', function(e){
-        var t = e.target;
-        if(t && t.closest && t.closest('#topUserMgr')){
-            [30, 100, 300, 800, 1500].forEach(function(ms){ setTimeout(go, ms); });
-        }
-    }, true);
-
-    console.log('[umForce] ready');
-})();
-</script>
 
 
 <script>
@@ -15390,7 +15171,6 @@ setTimeout(function(){ try{ cpCleanContestPageEditors(); }catch(e){} }, 2000);
         document.addEventListener('DOMContentLoaded', paint);
     }
     [0, 50, 150, 300, 600, 1200, 2500].forEach(function(ms){ setTimeout(paint, ms); });
-    setInterval(paint, 1500);
     window.addEventListener('storage', paint);
     window.addEventListener('focus', paint);
 })();
@@ -15401,10 +15181,31 @@ setTimeout(function(){ try{ cpCleanContestPageEditors(); }catch(e){} }, 2000);
     window.goUserMgrPage = function(){
         if(typeof rjShowPage === 'function') rjShowPage('page-usermgr');
         if(typeof pushUrl === 'function') pushUrl('usermgr');
-        setTimeout(function(){
+
+        function paint(){
             if(typeof window.renderUserMgr === 'function') window.renderUserMgr();
-        }, 30);
+            if(typeof window.__injectQuickLogin === 'function') window.__injectQuickLogin();
+        }
+        [30, 150, 500, 1200].forEach(function(ms){ setTimeout(paint, ms); });
+        console.log('[goUserMgr] ok');
     };
+
+    // 刷新后如果 URL 是 usermgr，强制渲染
+    (function(){
+        function ensure(){
+            var has = /[?&]usermgr/.test(location.search);
+            if(!has) return;
+            var page = document.getElementById('page-usermgr');
+            if(!page) return;
+            if(!page.classList.contains('active')){
+                if(typeof rjShowPage === 'function') rjShowPage('page-usermgr');
+            }
+            if(typeof window.renderUserMgr === 'function') window.renderUserMgr();
+            if(typeof window.__injectQuickLogin === 'function') window.__injectQuickLogin();
+        }
+        ensure();
+        [100, 300, 700, 1500, 3000].forEach(function(ms){ setTimeout(ensure, ms); });
+    })();
 
 </script>
 
@@ -15499,9 +15300,8 @@ setTimeout(function(){ try{ cpCleanContestPageEditors(); }catch(e){} }, 2000);
         if(sb && typeof sb === 'object'){
             Object.keys(sb).forEach(function(pid){
                 var v = sb[pid];
-                if(Array.isArray(v)) v.forEach(function(r){
-                    // \u5df2\u5904\u7406/\u5df2\u901a\u8fc7\u7684\u8df3\u8fc7
-                    push(pid, r, 'rjoi_submitted_solutions', ix);
+                if(Array.isArray(v)) v.forEach(function(r, si){
+                    push(pid, r, 'rjoi_submitted_solutions', si);
                 });
             });
         }
@@ -15576,11 +15376,13 @@ setTimeout(function(){ try{ cpCleanContestPageEditors(); }catch(e){} }, 2000);
             var pinBadge = pinN ? '<span style="display:inline-block;padding:1px 7px;border-radius:4px;' +
                           'background:#2b7fd4;color:#fff;font-size:11px;font-weight:600;' +
                           'margin-right:6px;vertical-align:1px">置顶' + pinN + '</span>' : '';
-            h += '<tr class="pd-row pd-row-main"' + (pinN ? ' style="background:#f6fbff"' : '') + '>' +
+            h += '<tr class="pd-row pd-row-main" style="cursor:pointer' + (pinN ? ';background:#f6fbff' : '') + '" ' +
+                 'onclick="window.__pdRowClick(event,' + i + ')" ' +
+                 'title="点击展开/收起正文">' +
                  '<td class="pd-title">' +
                    pinBadge +
                    (!onlyPid && r.pid ? '<span class="pd-pid">' + esc(r.pid) + '</span> ' : '') +
-                   '<span class="pd-ttl" onclick="window.__pdView(' + i + ')">' + esc(r.title || '\u65e0\u6807\u9898') + '</span>' +
+                   '<span class="pd-ttl">' + esc(r.title || '\u65e0\u6807\u9898') + '</span>' +
                  '</td>' +
                  '<td><a href="javascript:void(0)" ' +
                    'style="color:' + nc + ';font-weight:' + (adm ? '600' : '500') + ';text-decoration:none" ' +
@@ -15707,10 +15509,64 @@ setTimeout(function(){ try{ cpCleanContestPageEditors(); }catch(e){} }, 2000);
 
     // \u67e5\u770b\u5168\u6587
     window.__pdView = function(i){
-        var r = (window.__pdList || [])[i];
-        if(!r) return;
-        alert('\u3010' + (r.pid || '') + '\u3011' + (r.title || '') + '\n\n\u4f5c\u8005\uff1a' + r.user +
-              '\n\u65f6\u95f4\uff1a' + r.time + '\n\n' + (r.body || '(\u65e0\u6b63\u6587)'));
+        // 保留旧接口：一律改成就地向下展开
+        window.__pdToggleRow(i);
+    };
+
+    // 整行点击：除操作按钮外都视为「展开预览」
+    window.__pdRowClick = function(ev, i){
+        var t = ev && ev.target;
+        if(t && t.closest && (t.closest('.pd-btn') || t.closest('a') || t.closest('button'))) return;
+        window.__pdToggleRow(i);
+    };
+
+    // 就地向下展开 / 收起正文（不弹窗、不跳转）
+    window.__pdToggleRow = function(i){
+        var box = document.getElementById('pdBody');
+        if(!box) return;
+
+        var trs = box.querySelectorAll('tr.pd-row-main');
+        var tr = trs[i];
+        if(!tr) return;
+
+        var next = tr.nextElementSibling;
+        if(next && next.classList && next.classList.contains('pd-prev-row')){
+            next.remove();
+            return;
+        }
+
+        // 先收起其他已展开的
+        Array.prototype.forEach.call(box.querySelectorAll('tr.pd-prev-row'), function(x){ x.remove(); });
+
+        var r = (window.__pdList || [])[i] || {};
+        var raw = r.raw || r;
+        var body = String(raw.body || raw.content || r.body || r.content || '');
+
+        var tr2 = document.createElement('tr');
+        tr2.className = 'pd-prev-row';
+
+        var td2 = document.createElement('td');
+        td2.colSpan = 4;
+        td2.style.cssText = 'padding:0 0 10px;border:0';
+
+        var div = document.createElement('div');
+        div.style.cssText = 'padding:14px 18px;background:#fafcff;border:1px solid #eef2f7;' +
+            'border-radius:8px;font-size:13.5px;line-height:1.9;color:#22272e';
+
+        if(!body.trim()){
+            div.innerHTML = '<span style="color:#b8c0cc">这篇题解还没有正文</span>';
+        }else if(typeof window.mdToHtml === 'function'){
+            try{ div.innerHTML = window.mdToHtml(body); }
+            catch(e){ div.style.whiteSpace = 'pre-wrap'; div.textContent = body; }
+        }else{
+            div.style.whiteSpace = 'pre-wrap';
+            div.textContent = body;
+        }
+
+        td2.appendChild(div);
+        tr2.appendChild(td2);
+        tr.insertAdjacentElement('afterend', tr2);
+
     };
 
     // \u901a\u8fc7
@@ -15723,9 +15579,11 @@ setTimeout(function(){ try{ cpCleanContestPageEditors(); }catch(e){} }, 2000);
         var user  = String(r.user || '');
         var time  = String(r.time || '');
 
-        // ---- 精确删除：优先用 srcStore + srcIdx ----
+        // ---- 精确删除：只删来源 store（避免误删）----
         var removed = 0;
-        var stores = ['rjoi_pending_solutions', 'rjoi_submitted_solutions'];
+        var stores = [];
+        if(r.srcStore) stores = [r.srcStore];
+        else stores = ['rjoi_submitted_solutions'];
 
         stores.forEach(function(sk){
             var o = rd(sk, {});
@@ -15761,12 +15619,21 @@ setTimeout(function(){ try{ cpCleanContestPageEditors(); }catch(e){} }, 2000);
         if(!ap || typeof ap !== 'object') ap = {};
         if(!ap[pid]) ap[pid] = [];
         var _pin = parseInt(pinLevel, 10) || 0;
-        ap[pid].unshift({
+        ap[pid].push({
             title: title, user: user, time: time,
             body: String(r.body || ''),
             approved: true,
             pin: _pin,
-            articleNo: ap[pid].length + 1
+            articleNo: (function(){
+                var mx = 0;
+                Object.keys(ap).forEach(function(k){
+                    (ap[k] || []).forEach(function(y){
+                        var n = parseInt(y && y.articleNo, 10) || 0;
+                        if(n > mx) mx = n;
+                    });
+                });
+                return mx + 1;
+            })()
         });
         localStorage.setItem('rjoi_approved_solutions', JSON.stringify(ap));
 
@@ -15897,8 +15764,7 @@ setTimeout(function(){ try{ cpCleanContestPageEditors(); }catch(e){} }, 2000);
         try{ render(); }catch(e){ console.error('[go]', e); }
         __rendering = false;
     }
-    [0, 50, 150, 300, 600, 1000, 2000, 3000].forEach(function(ms){ setTimeout(go, ms); });
-    setInterval(go, 1500);
+    // 已停用（由 __xPaint 单独负责）
 
     document.addEventListener('click', function(e){
         var t = e.target;
@@ -15925,12 +15791,9 @@ window.goAllPendingPage = function(){
     if(typeof window.rjShowPage === 'function') window.rjShowPage('page-pending');
     if(typeof window.pushUrl === 'function') window.pushUrl('pending');
 
-    function build(){
-        var box = document.getElementById('pdBody');
-        if(box) box.innerHTML = '';                    // 强制清空
-        if(typeof window.__pdRenderAll === 'function') window.__pdRenderAll();
-    }
-    [20, 80, 200, 500, 1000].forEach(function(ms){ setTimeout(build, ms); });
+    setTimeout(function(){
+        if(typeof window.__xPaint === 'function') window.__xPaint();
+    }, 60);
     console.log('[goAllPending] 已跳转');
 };
 </script>
@@ -16046,7 +15909,7 @@ window.goAllPendingPage = function(){
     }catch(e){}
 
     // 兜底
-    setInterval(repaint, 2500);
+    setInterval(repaint, 8000);
 
     console.log('[nameColor] 全站渲染已启动');
 })();
@@ -16158,6 +16021,7 @@ window.goAllPendingPage = function(){
         var adm = isAdmName(art.user);
 
         var h = '<div style="padding:24px 24px 32px">' +
+                '<div style="display:none" id="artMeta" data-no="' + esc(no) + '" data-pid="' + esc(art.pid) + '"></div>' +
 
                 // 元信息
                 '<div style="display:flex;align-items:center;gap:14px;padding-bottom:16px;' +
@@ -16169,7 +16033,12 @@ window.goAllPendingPage = function(){
                     esc(art.user) +
                   '</a>' +
                   '<span>' + esc(art.time) + '</span>' +
-                  '<span style="margin-left:auto;font-family:ui-monospace,monospace">#' + esc(no) + '</span>' +
+                  '<a href="javascript:void(0)" id="artLikeBtn" data-no="' + esc(no) + '" onclick="window.__artLike(this.getAttribute(\'data-no\'))" ' +
+                    'style="display:inline-flex;align-items:center;gap:5px;padding:3px 11px;border-radius:14px;' +
+                    'background:#f0f4f9;color:#5b6577;font-size:12.5px;text-decoration:none;transition:.15s">' +
+                    '<svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>' +
+                    '<span id="artLikeNum">0</span>' +
+                  '</a>' +
                 '</div>' +
 
                 // 正文
@@ -16205,7 +16074,117 @@ window.goAllPendingPage = function(){
             }
         }
 
+        // 初始化点赞状态
+    try{ if(typeof updateLikeUI === 'function') updateLikeUI(no); }catch(e){}
+
+
+
         console.log('[article] \u6e32\u67d3\u4e13\u680f #' + no, art.pid, art.title);
+    };
+
+    // ---- 点赞 ----
+    function likeStore(){ return {}; }
+    function curUser(){
+        try{ return String(localStorage.getItem('rjoi_user') || '').toLowerCase(); }
+        catch(e){ return ''; }
+    }
+    function updateLikeUI(no){
+        var btn = document.getElementById('artLikeBtn');
+        var num = document.getElementById('artLikeNum');
+        if(!num) num = document.getElementById('artLikeNum');
+        if(!num) return;
+
+        // 只从记录自身取 likedBy
+        var arr = [];
+        try{
+            var stores = ['rjoi_approved_solutions', 'rjoi_submitted_solutions', 'rjoi_pending_solutions'];
+            for(var a = 0; a < stores.length; a++){
+                var o = JSON.parse(localStorage.getItem(stores[a]) || '{}') || {};
+                var pids = Object.keys(o);
+                for(var b = 0; b < pids.length; b++){
+                    var lst = o[pids[b]];
+                    if(!Array.isArray(lst)) continue;
+                    for(var c = 0; c < lst.length; c++){
+                        var x = lst[c];
+                        if(x && String(x.articleNo || '') === String(no)){
+                            arr = Array.isArray(x.likedBy) ? x.likedBy : [];
+                            a = stores.length; b = 1e9; c = 1e9;
+                            break;
+                        }
+                    }
+                }
+            }
+        }catch(e){}
+
+        num.textContent = String(arr.length);
+
+        if(btn){
+            var me = curUser();
+            var liked = me && arr.indexOf(me) >= 0;
+            btn.style.background = liked ? '#ffe8ef' : '#f0f4f9';
+            btn.style.color = liked ? '#e0396b' : '#5b6577';
+        }
+    }
+    window.updateLikeUI = updateLikeUI;
+
+    window.__artLike = function(no){
+        var me = curUser();
+        if(!me){ alert('请先登录'); return; }
+
+        no = String(no || '');
+        var stores = ['rjoi_approved_solutions', 'rjoi_submitted_solutions', 'rjoi_pending_solutions'];
+        var hit = null, hitStore = '', hitPid = '', hitIdx = -1;
+
+        for(var a = 0; a < stores.length && !hit; a++){
+            var o = null;
+            try{ o = JSON.parse(localStorage.getItem(stores[a]) || '{}') || {}; }catch(e){ o = {}; }
+            var pids = Object.keys(o);
+            for(var b = 0; b < pids.length && !hit; b++){
+                var lst = o[pids[b]];
+                if(!Array.isArray(lst)) continue;
+                for(var c2 = 0; c2 < lst.length; c2++){
+                    var x = lst[c2];
+                    if(x && String(x.articleNo || '') === no){
+                        hit = x; hitStore = stores[a]; hitPid = pids[b]; hitIdx = c2;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if(!hit){ console.warn('[like] 未找到编号', no); return; }
+
+        var arr = Array.isArray(hit.likedBy) ? hit.likedBy.slice() : [];
+        var pos = arr.indexOf(me);
+        if(pos >= 0) arr.splice(pos, 1);
+        else         arr.push(me);
+
+        // 写回记录
+        try{
+            var o2 = JSON.parse(localStorage.getItem(hitStore) || '{}') || {};
+            o2[hitPid][hitIdx].likedBy = arr;
+            o2[hitPid][hitIdx].likes = arr.length;
+            localStorage.setItem(hitStore, JSON.stringify(o2));
+        }catch(e){ console.error('[like] save fail', e); }
+
+        // 立即刷新页面上的数字 + 颜色
+        var num = document.getElementById('artLikeNum');
+        if(num) num.textContent = String(arr.length);
+        var btn = document.getElementById('artLikeBtn');
+        if(btn){
+            var liked = arr.indexOf(me) >= 0;
+            btn.style.background = liked ? '#ffe8ef' : '#f0f4f9';
+            btn.style.color = liked ? '#e0396b' : '#5b6577';
+        }
+
+        // 列表重渲染（让「N 点赞」变）
+        try{
+            if(window.renderSolutionPage && window.__slCache && window.__slCache.pid){
+                window.renderSolutionPage(window.__slCache.pid);
+            }
+        }catch(e){}
+
+        console.log('[like] #' + no, pos >= 0 ? '取消' : '点赞', '->', arr.length);
     };
 
     // 跳转到专栏页
@@ -16225,7 +16204,6 @@ window.goAllPendingPage = function(){
     }
 
     autoRender();
-    [0, 50, 150, 300, 600, 1200, 2500].forEach(function(ms){ setTimeout(autoRender, ms); });
 
     console.log('[article] ready');
 })();
@@ -16317,142 +16295,7 @@ window.goAllPendingPage = function(){
 #pdBody tr.pd-row td.pd-act-col{ cursor: default; }
 </style>
 
-<script>
-// ==================== 待审核：底部预览抽屉 ====================
-(function(){
-    function esc(s){
-        return String(s == null ? '' : s)
-            .replace(/&/g,'&amp;').replace(/</g,'&lt;')
-            .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
 
-    function ensureDom(){
-        if(document.getElementById('pdDrawer')) return;
-
-        var mask = document.createElement('div');
-        mask.id = 'pdDrawerMask';
-        mask.onclick = close;
-        document.body.appendChild(mask);
-
-        var d = document.createElement('div');
-        d.id = 'pdDrawer';
-        d.innerHTML =
-            '<div class="pd-drawer-head">' +
-              '<div class="pd-drawer-grip"></div>' +
-            '</div>' +
-            '<div style="display:flex;align-items:center;gap:12px;padding:0 28px 14px;background:#fafcff">' +
-              '<div class="pd-drawer-title" id="pdDrawerTitle"></div>' +
-              '<a class="pd-drawer-close" onclick="window.__pdDrawerClose()">\u5173\u95ed</a>' +
-            '</div>' +
-            '<div class="pd-drawer-meta" id="pdDrawerMeta"></div>' +
-            '<div class="pd-drawer-body" id="pdDrawerBody"></div>';
-        document.body.appendChild(d);
-    }
-
-    function open(i){
-        ensureDom();
-
-        var r = (window.__pdList || [])[i];
-        if(!r){ console.warn('[drawer] no row', i); return; }
-
-        var titleEl = document.getElementById('pdDrawerTitle');
-        var metaEl  = document.getElementById('pdDrawerMeta');
-        var bodyEl  = document.getElementById('pdDrawerBody');
-
-        if(titleEl) titleEl.textContent = r.title || '\u65e0\u6807\u9898';
-
-        if(metaEl){
-            var pid = String(r.pid || '');
-            var adm = false;
-            try{
-                var g = JSON.parse(localStorage.getItem('rjoi_admins') || '[]');
-                adm = (String(r.user||'').toLowerCase() === 'ai_god') ||
-                      (Array.isArray(g) && g.some(function(x){ return String(x).toLowerCase() === String(r.user||'').toLowerCase(); }));
-            }catch(e){}
-
-            var nc = '#22c3e6';
-            try{
-                var cols = JSON.parse(localStorage.getItem('rjoi_tag_colors') || '{}') || {};
-                var CM = {gray:'#bfbfbf',cyan:'#22c3e6',blue:'#0e90d2',green:'#52c41a',
-                          orange:'#f39c11',red:'#fe4c61',purple:'#9d3dcf',gold:'#e0a800'};
-                Object.keys(cols).forEach(function(k){
-                    if(k.toLowerCase() === String(r.user||'').toLowerCase() && CM[cols[k]]) nc = CM[cols[k]];
-                });
-                if(!cols[String(r.user||'')]) nc = adm ? '#9d3dcf' : nc;
-            }catch(e){}
-
-            metaEl.innerHTML =
-                '<span style="color:#12a8c9;font-weight:600;font-family:ui-monospace,monospace">' + esc(pid) + '</span>' +
-                '<a href="javascript:void(0)" style="color:' + nc + ';font-weight:' + (adm?'600':'500') +
-                  ';text-decoration:none" ' +
-                  'onclick="window.open(\'profile.html?user=' + encodeURIComponent(r.user||'') + '\',\'_blank\')">' +
-                  esc(r.user || '') + '</a>' +
-                '<span>' + esc(r.time || '') + '</span>' +
-                (r.articleNo ? '<span style="margin-left:auto;font-family:ui-monospace,monospace">#' + esc(r.articleNo) + '</span>' : '');
-        }
-
-        if(bodyEl){
-            var body = String(r.body || '');
-            if(!body.trim()){
-                bodyEl.innerHTML = '<div style="padding:50px;text-align:center;color:#b8c0cc">\u8fd9\u7bc7\u9898\u89e3\u6ca1\u6709\u6b63\u6587</div>';
-            }else{
-                try{
-                    if(typeof window.mdToHtml === 'function'){
-                        bodyEl.innerHTML = window.mdToHtml(body);
-                    }else{
-                        bodyEl.style.whiteSpace = 'pre-wrap';
-                        bodyEl.textContent = body;
-                    }
-                }catch(e){
-                    bodyEl.style.whiteSpace = 'pre-wrap';
-                    bodyEl.textContent = body;
-                }
-            }
-        }
-
-        document.getElementById('pdDrawerMask').classList.add('open');
-        document.getElementById('pdDrawer').classList.add('open');
-        console.log('[drawer] \u9884\u89c8', i, r.pid, r.title);
-    }
-
-    function close(){
-        var d = document.getElementById('pdDrawer');
-        var m = document.getElementById('pdDrawerMask');
-        if(d) d.classList.remove('open');
-        if(m) m.classList.remove('open');
-    }
-
-    window.__pdDrawerOpen  = open;
-    window.__pdDrawerClose = close;
-
-    // 点整行 → 抽屉预览（忽略操作列）
-    document.addEventListener('click', function(e){
-        var t = e.target;
-        if(!t || !t.closest) return;
-
-        // 点按钮不触发
-        if(t.closest('.pd-btn')) return;
-        if(t.closest('a[onclick*="__pd"]')) return;
-
-        var tr = t.closest('#pdBody tr.pd-row');
-        if(!tr) return;
-
-        // 找行在表格中的下标
-        var rows = Array.prototype.slice.call(document.querySelectorAll('#pdBody tr.pd-row'));
-        var idx = rows.indexOf(tr);
-        if(idx < 0) return;
-
-        open(idx);
-    }, true);
-
-    // Esc 关闭
-    document.addEventListener('keydown', function(e){
-        if(e.key === 'Escape') close();
-    });
-
-    console.log('[drawer] ready');
-})();
-</script>
 
 <script>
 // ==================== 待审核列表（极简独立渲染器，最终兜底） ====================
@@ -16520,7 +16363,8 @@ window.goAllPendingPage = function(){
                 pin: parseInt(r.pin, 10) || 0,
                 articleNo: parseInt(r.articleNo, 10) || 0,
                 body: String(r.body || r.content || ''),
-                store: store, idx: idx,
+                srcStore: store,
+                srcIdx: (typeof idx === 'number' ? idx : -1),
                 raw: r
             });
         }
@@ -16564,6 +16408,9 @@ window.goAllPendingPage = function(){
 
     // 渲染
     function paint(){
+        // 已停用：与「待审核表格渲染器」冲突，避免两套 UI 互相覆盖/闪烁
+        return;
+
         var box = document.getElementById('pdBody');
         if(!box) return;
 
@@ -16584,8 +16431,11 @@ window.goAllPendingPage = function(){
         }
 
         if(!list.length){
-            box.innerHTML = '<div style="padding:48px;text-align:center;color:#98a2b3;font-size:14px">' +
-                            '\u6ca1\u6709\u5f85\u5ba1\u6838\u7684\u9898\u89e3</div>';
+            var empty = '<div style="padding:48px;text-align:center;color:#98a2b3;font-size:14px">' +
+                        '\u6ca1\u6709\u5f85\u5ba1\u6838\u7684\u9898\u89e3</div>';
+            if(box.__lastHtml === empty) return;
+            box.__lastHtml = empty;
+            box.innerHTML = empty;
             return;
         }
 
@@ -16610,7 +16460,16 @@ window.goAllPendingPage = function(){
                          esc(x.user) +
                        '</a>' +
                        '<span class="x-time">' + esc(x.time) + '</span>' +
+                       '<span class="x-caret" onclick="window.__xTogglePreview(event,' + i + ')" ' +
+                         'title="\u9884\u89c8\u9898\u89e3" ' +
+                         'style="display:inline-flex;align-items:center;justify-content:center;' +
+                         'width:20px;height:20px;border-radius:4px;background:#f0f4f9;color:#8a94a6;' +
+                         'cursor:pointer;font-size:9px;user-select:none;margin-left:4px">\u25BC</span>' +
                      '</div>' +
+                     '<div class="x-preview" id="xPrev-' + i + '" style="display:none;' +
+                       'margin-top:10px;padding:12px 14px;background:#fafcff;' +
+                       'border:1px solid #eef2f7;border-radius:8px;font-size:13px;' +
+                       'line-height:1.8;color:#22272e;max-height:360px;overflow-y:auto"></div>' +
                    '</div>' +
                    '<div class="x-acts">' +
                      '<a class="x-btn x-enter" onclick="window.__xEnter(' + i + ')">\u8fdb\u5165\u4e13\u680f</a>' +
@@ -16624,6 +16483,9 @@ window.goAllPendingPage = function(){
         });
 
         h += '</div>';
+
+        if(box.__lastHtml === h){ window.__xList = list; return; }
+        box.__lastHtml = h;
         box.innerHTML = h;
         window.__xList = list;
         console.log('[xPending] \u6e32\u67d3', list.length, '\u7bc7');
@@ -16642,18 +16504,42 @@ window.goAllPendingPage = function(){
         var o = rd(store, {});
         if(!o || !o[pid] || !Array.isArray(o[pid])) return 0;
 
-        var before = o[pid].length;
+        // 1. 优先按来源下标精确删除（最可靠）
+        if(rec.srcStore === store && typeof rec.srcIdx === 'number' && rec.srcIdx >= 0 && rec.srcIdx < o[pid].length){
+            var x = o[pid][rec.srcIdx];
+            if(x &&
+               String(x.title||'') === String(rec.title||'') &&
+               String(x.user||'')  === String(rec.user||'')  &&
+               String(x.time||'')  === String(rec.time||'')){
+                o[pid].splice(rec.srcIdx, 1);
+                if(!o[pid].length) delete o[pid];
+                localStorage.setItem(store, JSON.stringify(o));
+                return 1;
+            }
+        }
 
-        // 用 key / id / 三元组精确删除
+        // 2. 按 key/id
+        var before = o[pid].length;
+        if(rec.key){
+            o[pid] = o[pid].filter(function(y){
+                if(!y) return false;
+                return !(y.key === rec.key || y.id === rec.key);
+            });
+            if(o[pid].length !== before){
+                if(!o[pid].length) delete o[pid];
+                localStorage.setItem(store, JSON.stringify(o));
+                return before - o[pid].length;
+            }
+        }
+
+        // 3. 最后手段：标题 + 作者 + 时间 三元组（必须三个都相同）
+        before = o[pid].length;
         o[pid] = o[pid].filter(function(y){
             if(!y) return false;
-            if(rec.key && (y.key === rec.key || y.id === rec.key)) return false;
-            if(String(y.title||'') === rec.title &&
-               String(y.user||'') === rec.user &&
-               String(y.time||'') === rec.time) return false;
-            return true;
+            return !(String(y.title||'') === String(rec.title||'') &&
+                     String(y.user||'')  === String(rec.user||'')  &&
+                     String(y.time||'')  === String(rec.time||''));
         });
-
         var n = before - o[pid].length;
         if(n > 0){
             if(!o[pid].length) delete o[pid];
@@ -16664,22 +16550,42 @@ window.goAllPendingPage = function(){
 
     window.__xPass = function(i, pinLevel){
         var x = findRec(i);
-        if(!x) return;
+        if(!x){ console.warn('[xPass] no row', i); return; }
 
         var pid = x.pid;
+
+        // 只删来源那一个 store，避免误删
         var removed = 0;
-        removed += removeFrom('rjoi_pending_solutions', pid, x);
-        removed += removeFrom('rjoi_submitted_solutions', pid, x);
+        var _src = x.srcStore || 'rjoi_submitted_solutions';
+        removed = removeFrom(_src, pid, x);
+
+        // 如果来源没删到，再试另一个
+        if(removed === 0){
+            var _other = (_src === 'rjoi_pending_solutions')
+                ? 'rjoi_submitted_solutions' : 'rjoi_pending_solutions';
+            removed = removeFrom(_other, pid, x);
+        }
+
+        console.log('[xPass]', pid, x.title, '| 来源', _src, '| 删除', removed, '条');
 
         // 写入 approved
         var ap = rd('rjoi_approved_solutions', {});
         if(!ap || typeof ap !== 'object') ap = {};
         if(!ap[pid]) ap[pid] = [];
         var _pin = parseInt(pinLevel, 10) || 0;
-        ap[pid].unshift({
+        ap[pid].push({
             title: x.title, user: x.user, time: x.time,
             body: x.body, approved: true, pin: _pin,
-            articleNo: ap[pid].length + 1
+            articleNo: (function(){
+                var mx = 0;
+                Object.keys(ap).forEach(function(k){
+                    (ap[k] || []).forEach(function(y){
+                        var n = parseInt(y && y.articleNo, 10) || 0;
+                        if(n > mx) mx = n;
+                    });
+                });
+                return mx + 1;
+            })()
         });
         localStorage.setItem('rjoi_approved_solutions', JSON.stringify(ap));
 
@@ -16716,8 +16622,13 @@ window.goAllPendingPage = function(){
 
         var pid = x.pid;
         var removed = 0;
-        removed += removeFrom('rjoi_pending_solutions', pid, x);
-        removed += removeFrom('rjoi_submitted_solutions', pid, x);
+        var _src2 = x.srcStore || 'rjoi_submitted_solutions';
+        removed = removeFrom(_src2, pid, x);
+        if(removed === 0){
+            var _other2 = (_src2 === 'rjoi_pending_solutions')
+                ? 'rjoi_submitted_solutions' : 'rjoi_pending_solutions';
+            removed = removeFrom(_other2, pid, x);
+        }
 
         // handled
         var hd = rd('rjoi_handled_solutions', {});
@@ -16743,6 +16654,45 @@ window.goAllPendingPage = function(){
 
         console.log('[xPending] \u9a73\u56de', pid, x.title, '| \u5220\u9664', removed);
         paint();
+    };
+
+    window.__xTogglePreview = function(ev, i){
+        if(ev){ ev.preventDefault(); ev.stopPropagation(); }
+
+        var box = document.getElementById('xPrev-' + i);
+        if(!box) return;
+
+        var caret = ev && ev.target ? ev.target.closest('.x-caret') : null;
+
+        if(box.style.display !== 'none'){
+            box.style.display = 'none';
+            if(caret){ caret.textContent = '\u25BC'; caret.style.background = '#f0f4f9'; caret.style.color = '#8a94a6'; }
+            return;
+        }
+
+        var x = (window.__xList || [])[i];
+        if(!x) return;
+
+        var body = String(x.body || '');
+        if(!String(body).trim()){
+            box.innerHTML = '<span style="color:#b8c0cc">\u8fd9\u7bc7\u9898\u89e3\u8fd8\u6ca1\u6709\u6b63\u6587</span>';
+        }else{
+            try{
+                if(typeof window.mdToHtml === 'function'){
+                    box.innerHTML = window.mdToHtml(body);
+                }else{
+                    box.style.whiteSpace = 'pre-wrap';
+                    box.textContent = body;
+                }
+            }catch(e){
+                box.style.whiteSpace = 'pre-wrap';
+                box.textContent = body;
+            }
+        }
+
+        box.style.display = 'block';
+        if(caret){ caret.textContent = '\u25B2'; caret.style.background = '#e8f7fe'; caret.style.color = '#0b86ab'; }
+        console.log('[xPreview] 展开', i);
     };
 
     window.__xEnter = function(i){
@@ -16801,10 +16751,1293 @@ window.goAllPendingPage = function(){
 
     // ---- 启动 ----
     paint();
-    [0, 100, 300, 700, 1500, 3000, 5000].forEach(function(ms){ setTimeout(paint, ms); });
-    setInterval(paint, 2500);
+    [0, 150, 500, 1200, 2500].forEach(function(ms){ setTimeout(paint, ms); });
+    setInterval(paint, 3000);
 
     console.log('[xPending] ready');
+})();
+</script>
+
+<script>
+// ==================== 默认账号 + 用户管理快速登录 ====================
+(function(){
+    var DEFAULT_PASS = 'yn18162631419';
+    var PASS_HASH = '1debb4039a0af80013697000cf2e4000';   // rjoiHash('yn18162631419')
+
+    var DEFAULT_USERS = [
+        { uid: 1, user: 'AI_god',  email: 'ai_god@rjoi.cn' },
+        { uid: 2, user: 'chenbs',  email: 'chenbs@rjoi.cn' },
+        { uid: 3, user: 'sbno333', email: 'sbno333@rjoi.cn' },
+        { uid: 4, user: 'cjz1234', email: 'cjz1234@rjoi.cn' }
+    ];
+
+    function rd(k, d){
+        try{ var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; }
+        catch(e){ return d; }
+    }
+
+    function hashPass(s){
+        try{ if(typeof window.rjoiHash === 'function') return window.rjoiHash(s); }catch(e){}
+        return PASS_HASH;
+    }
+
+    // ---- 注册 4 个默认账号 ----
+    function ensureAccounts(){
+        var arr = rd('rjoi_accounts', []);
+        if(!Array.isArray(arr)) arr = [];
+
+        var map = {};
+        arr.forEach(function(a){
+            if(a && a.user) map[String(a.user).toLowerCase()] = a;
+        });
+
+        var added = 0, fixed = 0;
+
+        DEFAULT_USERS.forEach(function(u){
+            var lc = u.user.toLowerCase();
+            var cur = map[lc];
+
+            if(cur){
+                var ch = false;
+                if(!cur.uid){ cur.uid = u.uid; ch = true; }
+                if(!cur.email){ cur.email = u.email; ch = true; }
+                if(!cur.pass){ cur.pass = hashPass(DEFAULT_PASS); ch = true; }
+                if(ch) fixed++;
+                return;
+            }
+
+            arr.push({
+                uid: u.uid,
+                user: u.user,
+                email: u.email,
+                pass: hashPass(DEFAULT_PASS)
+            });
+            added++;
+        });
+
+        arr.sort(function(a, b){
+            return (parseInt(a.uid, 10) || 0) - (parseInt(b.uid, 10) || 0);
+        });
+
+        if(added > 0 || fixed > 0){
+            try{ localStorage.setItem('rjoi_accounts', JSON.stringify(arr)); }catch(e){}
+            console.log('[accounts] 新增', added, '修补', fixed);
+        }
+        return arr;
+    }
+
+    window.ensureDefaultAccounts = ensureAccounts;
+    ensureAccounts();
+    [100, 500, 1500, 3000].forEach(function(ms){ setTimeout(ensureAccounts, ms); });
+
+    // ---- 快速登录（不校验密码，直接写入登录态）----
+    window.__quickLogin = function(name, uid){
+        if(!name) return;
+        try{
+            localStorage.setItem('rjoi_user', name);
+            localStorage.setItem('rjoi_uid', String(uid || ''));
+            // 记录是通过快速登录进来的（仅本会话）
+            sessionStorage.setItem('rjoiQuickFrom', '1');
+            // 邮箱
+            var arr = rd('rjoi_accounts', []);
+            (arr || []).forEach(function(a){
+                if(a && String(a.user || '').toLowerCase() === String(name).toLowerCase() && a.email){
+                    localStorage.setItem('rjoi_email', a.email);
+                }
+            });
+        }catch(e){}
+
+        console.log('[quickLogin]', name, 'uid=' + uid);
+        location.href = 'index.html?home';
+    };
+
+    // ---- 一键回到 AI_god ----
+    window.__backToAdmin = function(){
+        window.__quickLogin('AI_god', 1);
+    };
+
+    // ---- 在用户名旁注入「登录」按钮（不改表格结构，不闪烁）----
+    function injectQuickLogin(){
+        var box = document.getElementById('umBody');
+        if(!box) return;
+
+        var me = String(localStorage.getItem('rjoi_user') || '').toLowerCase();
+        var trs = box.querySelectorAll('tbody tr');
+
+        Array.prototype.forEach.call(trs, function(tr){
+            if(tr.__qlDone) return;
+
+            var tds = tr.querySelectorAll('td');
+            if(tds.length < 2) return;
+
+            var uid = String(tds[0].textContent || '').trim();
+            var cell = tds[1];
+            var link = cell.querySelector('a');
+            if(!link) return;
+
+            tr.__qlDone = 1;
+
+            var name = String(link.textContent || '').trim();
+            if(!name) return;
+            if(name.toLowerCase() === me) return;   // 自己不显示
+
+            var btn = document.createElement('a');
+            btn.textContent = '登录';
+            btn.style.cssText =
+                'display:inline-block;margin-left:8px;padding:1px 8px;border-radius:4px;' +
+                'background:#e8f7fe;color:#0b86ab;font-size:11.5px;font-weight:500;' +
+                'text-decoration:none;cursor:pointer;vertical-align:1px';
+            btn.onmouseenter = function(){ btn.style.background = '#0b86ab'; btn.style.color = '#fff'; };
+            btn.onmouseleave = function(){ btn.style.background = '#e8f7fe'; btn.style.color = '#0b86ab'; };
+            btn.onclick = function(ev){
+                ev.preventDefault();
+                ev.stopPropagation();
+                window.__quickLogin(name, uid);
+            };
+
+            cell.appendChild(btn);
+        });
+    }
+
+    // ---- 顶栏加「回到 AI_god」按钮（仅非 AI_god 已登录时显示）----
+    function injectBackBtn(){
+        if(document.getElementById('backToAdmin')) return;
+
+        var top = document.querySelector('.top-right');
+        if(!top) return;
+
+        // 必须是通过快速登录进来的才显示
+        var fromQuick = '';
+        try{ fromQuick = sessionStorage.getItem('rjoiQuickFrom') || ''; }catch(e){}
+        if(!fromQuick) return;
+
+        var me = String(localStorage.getItem('rjoi_user') || '');
+        if(!me || me.toLowerCase() === 'ai_god') return;
+
+        var a = document.createElement('a');
+        a.id = 'backToAdmin';
+        a.href = 'javascript:void(0)';
+        a.className = 'top-logout';
+        a.style.cssText = 'color:#993ED2 !important;font-size:12.5px;font-weight:600';
+        a.textContent = '切回 AI_god';
+        a.onclick = function(){ window.__backToAdmin(); };
+
+        // 插在「登出」前面
+        var logout = document.getElementById('topLogout');
+        if(logout && logout.parentNode === top){
+            top.insertBefore(a, logout);
+        }else{
+            top.appendChild(a);
+        }
+    }
+
+    [300, 1200, 2500].forEach(function(ms){ setTimeout(injectBackBtn, ms); });
+
+    console.log('[accounts] 默认账号 + 快速登录已就绪');
+})();
+</script>
+
+
+<script>
+// ==================== 题解列表：点击进入专栏 ====================
+(function(){
+    // 整行点击：下角、用户名、点赞不跳转
+    window.slItemClick = function(e, i){
+        var t = e && e.target;
+        if(t && t.closest){
+            if(t.closest('.sl-expand')) return;        // 下角→展开正文
+            if(t.closest('.user-link')) return;        // 用户名→跳个人主页
+            if(t.closest('a') && !t.closest('.sl-title')) return;
+        }
+        window.slOpenArticle(i);
+    };
+
+    window.slOpenArticle = function(i){
+        var c = window.__slCache || {};
+        var list = c.list || [];
+        var s = list[i];
+        if(!s){ console.warn('[slOpen] no item', i); return; }
+
+        // 1. 有 articleNo → 跳专栏页
+        if(s.articleNo){
+            location.href = 'index.html?article=' + encodeURIComponent(String(s.articleNo));
+            return;
+        }
+
+        // 2. 从 approved 里找 articleNo
+        var ap = {};
+        try{ ap = JSON.parse(localStorage.getItem('rjoi_approved_solutions') || '{}') || {}; }catch(e){}
+        var pid = c.pid || '';
+        var lst = ap[pid] || [];
+        for(var k = 0; k < lst.length; k++){
+            var y = lst[k];
+            if(!y) continue;
+            if(String(y.title||'') === String(s.title||'') &&
+               String(y.user||'') === String(s.user||'') &&
+               y.articleNo){
+                location.href = 'index.html?article=' + encodeURIComponent(String(y.articleNo));
+                return;
+            }
+        }
+
+        // 3. 全表扫描找
+        Object.keys(ap).forEach(function(p){
+            (ap[p] || []).forEach(function(y){
+                if(y && String(y.title||'') === String(s.title||'') &&
+                   String(y.user||'') === String(s.user||'') && y.articleNo){
+                    location.href = 'index.html?article=' + encodeURIComponent(String(y.articleNo));
+                }
+            });
+        });
+    };
+
+    console.log('[slOpen] ready');
+})();
+</script>
+
+<script>
+// ==================== 开发模式：文件变化自动重载 ====================
+(function(){
+    // 只在 file:// 或本地环境启用
+    var isLocal = /^file:/i.test(location.protocol) ||
+                  /^(localhost|127\.0\.0\.1|0\.0\.0\.0)$/i.test(location.hostname);
+    if(!isLocal) return;
+
+    var baseline = null;      // 文件长度基线
+    var checking = false;
+
+    function check(){
+        if(checking) return;
+        checking = true;
+
+        var url = 'index.html';
+        try{
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', url + '?__t=' + Date.now(), true);
+            xhr.onreadystatechange = function(){
+                if(xhr.readyState !== 4){ return; }
+                checking = false;
+                if(xhr.status !== 200 && xhr.status !== 0) return;
+
+                var len = (xhr.responseText || '').length;
+                if(len < 1000) return;   // 读到空文件，忽略
+
+                if(baseline === null){
+                    baseline = len;
+                    console.log('[reload] 基线', len, '字节');
+                    return;
+                }
+                if(len !== baseline){
+                    console.log('[reload] 检测到变化', baseline, '->', len, '，3 秒后重载');
+                    baseline = len;
+                    // 保留滚动位置
+                    try{
+                        sessionStorage.setItem('__reloadScroll', String(window.scrollY || 0));
+                        sessionStorage.setItem('__reloadQuery', location.search || '');
+                    }catch(e){}
+                    setTimeout(function(){ location.reload(); }, 3000);
+                }
+            };
+            xhr.onerror = function(){ checking = false; };
+            xhr.send();
+        }catch(e){
+            checking = false;
+        }
+    }
+
+    // 首次建立基线
+    setTimeout(check, 1200);
+
+    // 每 3 秒检查一次
+    setInterval(check, 3000);
+
+    // 重载后恢复滚动位置
+    try{
+        var sc = sessionStorage.getItem('__reloadScroll');
+        if(sc !== null){
+            sessionStorage.removeItem('__reloadScroll');
+            var y = parseInt(sc, 10) || 0;
+            if(y > 0){
+                setTimeout(function(){ window.scrollTo(0, y); }, 400);
+            }
+        }
+    }catch(e){}
+
+    console.log('[reload] 自动重载已启用（本地环境）');
+})();
+</script>
+
+
+
+
+
+
+<script>
+// ==================== 修复：清理页面上的内联 display ====================
+(function(){
+    function clean(){
+        document.querySelectorAll('.page').forEach(function(p){
+            // 移除内联 display，让 CSS 的 .page{display:none} 和 .page.active{display:block} 生效
+            if(p.style.display){
+                p.style.removeProperty('display');
+            }
+        });
+    }
+    clean();
+    [100, 500, 1500, 3000].forEach(function(ms){ setTimeout(clean, ms); });
+
+    // 每次切换页面后也清理
+    if(window.rjShowPage){
+        var _show = window.rjShowPage;
+        window.rjShowPage = function(){
+            var r = _show.apply(this, arguments);
+            setTimeout(clean, 0);
+            setTimeout(clean, 60);
+            return r;
+        };
+    }
+    console.log('[cleanPage] ready');
+})();
+</script>
+
+<script>
+// ==================== 修复：articleNo 重排 + 用户管理渲染 ====================
+(function(){
+    function rd(k, d){
+        try{ var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; }
+        catch(e){ return d; }
+    }
+    function readArr(k){
+        var v = rd(k, []);
+        if(Array.isArray(v)) return v;
+        if(v && typeof v === 'object'){
+            var out = [];
+            Object.keys(v).forEach(function(key){
+                var it = v[key];
+                out.push((it && typeof it === 'object') ? it : { user: key, uid: it });
+            });
+            return out;
+        }
+        return [];
+    }
+    function esc(s){
+        return String(s == null ? '' : s)
+            .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+            .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // ---------- 1. 按提交时间重排 articleNo：最早的 = 1 ----------
+    function renumber(){
+        var ap = rd('rjoi_approved_solutions', {});
+        if(!ap || typeof ap !== 'object') return;
+
+        // 收集所有条目
+        var all = [];
+        Object.keys(ap).forEach(function(pid){
+            var lst = ap[pid];
+            if(!Array.isArray(lst)) return;
+            lst.forEach(function(x){
+                if(!x) return;
+                all.push({ pid: pid, rec: x });
+            });
+        });
+
+        if(!all.length) return;
+
+        // 按时间升序排（最早的在最前）
+        all.sort(function(a, b){
+            var ta = String(a.rec.time || '');
+            var tb = String(b.rec.time || '');
+            return ta.localeCompare(tb);
+        });
+
+        // 重新编号 1,2,3...
+        var changed = 0;
+        var used = {};
+        all.forEach(function(item, idx){
+            var want = idx + 1;
+            if(parseInt(item.rec.articleNo, 10) !== want){
+                item.rec.articleNo = want;
+                changed++;
+            }
+            used[want] = 1;
+        });
+
+        // 按 pid 重组（保持每个 pid 内部顺序）
+        var out = {};
+        all.forEach(function(item){
+            if(!out[item.pid]) out[item.pid] = [];
+            out[item.pid].push(item.rec);
+        });
+
+        if(changed > 0){
+            try{
+                localStorage.setItem('rjoi_approved_solutions', JSON.stringify(out));
+                console.log('[renumber] 重排', changed, '条，最早=#1');
+            }catch(e){}
+        }
+    }
+
+    window.__renumberArticles = renumber;
+    renumber();
+
+    // ---------- 2. 用户管理：独立渲染（不依赖原版）----------
+    var CN = {gray:'#bfbfbf',cyan:'#22c3e6',blue:'#0e90d2',green:'#52c41a',
+              orange:'#f39c11',red:'#fe4c61',purple:'#9d3dcf',gold:'#e0a800'};
+
+    function isAdm(name){
+        var lc = String(name || '').toLowerCase();
+        if(lc === 'ai_god') return true;
+        var g = readArr('rjoi_admins');
+        for(var i = 0; i < g.length; i++){
+            if(String(g[i]).toLowerCase() === lc) return true;
+        }
+        return false;
+    }
+    function nameColor(name){
+        var lc = String(name || '').toLowerCase();
+        var cols = rd('rjoi_tag_colors', {});
+        for(var k in cols){
+            if(k.toLowerCase() === lc && CN[cols[k]]) return CN[cols[k]];
+        }
+        return isAdm(name) ? '#9d3dcf' : '#22c3e6';
+    }
+    function badgeColor(name){
+        var lc = String(name || '').toLowerCase();
+
+        // 1. 独立设置的牌子颜色最高优先
+        var bcols = rd('rjoi_badge_colors', {});
+        for(var k in bcols){
+            if(k.toLowerCase() === lc && CN[bcols[k]]) return CN[bcols[k]];
+        }
+        // 2. 没设牌子颜色 → 跟随用户名颜色
+        return nameColor(name);
+    }
+
+    function renderUM(){
+        var box = document.getElementById('umBody');
+        if(!box) return;
+
+        var page = document.getElementById('page-usermgr');
+        if(!page || !page.classList.contains('active')) return;
+
+        var me = String(localStorage.getItem('rjoi_user') || '').trim();
+        var uid = String(localStorage.getItem('rjoi_uid') || '').trim();
+        var isRoot = (uid === '1') || (me.toLowerCase() === 'ai_god');
+        if(!isRoot) return;
+
+        var accs = readArr('rjoi_accounts');
+        if(!accs.length) return;
+
+        accs.sort(function(a, b){
+            return (parseInt(a.uid, 10) || 0) - (parseInt(b.uid, 10) || 0);
+        });
+
+        // 只在内容变化时重建（防闪烁）
+        var sig = accs.map(function(a){
+            return a.uid + ':' + a.user + ':' + nameColor(a.user) + ':' + (rd('rjoi_tags',{})[a.user] || '') +
+                   ':' + (rd('rjoi_user_rating',{})[a.user] || '');
+        }).join('|');
+        if(box.__sig === sig) return;
+        box.__sig = sig;
+
+        var h = '<table class="lg-table"><thead><tr>' +
+                '<th style="width:56px">\u7f16\u53f7</th>' +
+                '<th>\u7528\u6237\u540d</th>' +
+                '<th style="width:110px">\u72b6\u6001</th>' +
+                '<th style="width:90px">\u7b49\u7ea7\u5206</th>' +
+                '<th style="width:190px">\u724c\u5b50</th>' +
+                '<th style="width:110px">\u64cd\u4f5c</th>' +
+                '<th style="width:90px">\u767b\u5f55</th>' +
+                '</tr></thead><tbody>';
+
+        accs.forEach(function(a){
+            var name = String(a.user || '');
+            var u = String(a.uid || '');
+            var lc = name.toLowerCase();
+            var adm = isAdm(name);
+            var self = (lc === me.toLowerCase());
+            var nc = nameColor(name);
+            var bc = badgeColor(name);
+            var tags = rd('rjoi_tags', {});
+            var _tagRaw = Object.prototype.hasOwnProperty.call(tags, name) ? String(tags[name] == null ? '' : tags[name]).trim() : '';
+            var _tagDef = (u === '1') ? '\u5f31\u9e21' : (adm ? '\u7ba1\u7406\u5458' : '');
+            var bt = _tagRaw || _tagDef;
+            var ratings = rd('rjoi_user_rating', {});
+            var rt = parseInt(ratings[name], 10) || 0;
+
+            h += '<tr>' +
+                 '<td style="font-family:ui-monospace,monospace">' + esc(u) + '</td>' +
+                 '<td style="text-align:left">' +
+                   '<a href="javascript:void(0)" style="color:' + nc + ';font-weight:' + (adm?'600':'500') +
+                   ';text-decoration:none" ' +
+                   'onclick="window.open(\'profile.html?user=' + encodeURIComponent(name) + '\',\'_blank\')">' +
+                   esc(name) + '</a>' +
+                   (self ? ' <span style="color:#b8c0cc;font-size:11.5px">(\u4f60)</span>' : '') +
+                   '<span class="um-caret" onclick="window.__umToggleSw(this)" title="展开颜色" ' +
+                     'style="margin-left:8px;display:inline-flex;align-items:center;justify-content:center;' +
+                     'width:18px;height:18px;border-radius:4px;background:#f0f4f9;color:#8a94a6;' +
+                     'cursor:pointer;vertical-align:middle;font-size:9px;user-select:none">▼</span>' +
+                   '<span class="um-sw-row" title="用户名颜色" ' +
+                     'style="margin-left:4px;display:none;align-items:center;gap:3px;vertical-align:middle">' +
+                     ['', 'gray', 'blue', 'green', 'orange', 'red', 'cyan', 'purple', 'gold'].map(function(cc){
+                       var bg = ({'':'#ffffff',gray:'#bfbfbf',blue:'#0e90d2',green:'#52c41a',
+                                  orange:'#f39c11',red:'#fe4c61',cyan:'#22c3e6',
+                                  purple:'#9d3dcf',gold:'#e0a800'})[cc] || '#ffffff';
+                       var cur = (window.__umColOf ? window.__umColOf(name) : '');
+                       var on = (cur === cc);
+                       return '<span onclick="window.__umSetNameCol(this)" ' +
+                              'data-user="' + esc(name) + '" data-color="' + cc + '" ' +
+                              'title="用户名 ' + ({'':'默认',gray:'灰',blue:'蓝',green:'绿',
+                                            orange:'橙',red:'红',cyan:'青',
+                                            purple:'紫',gold:'金'})[cc] + '" ' +
+                              'style="width:13px;height:13px;border-radius:3px;flex:none;cursor:pointer;' +
+                              'background:' + bg + ';' +
+                              (on ? 'box-shadow:0 0 0 2px #22c3e6;' : 'border:1px solid #e0e5ec;') +
+                              'transition:.12s"></span>';
+                     }).join('') +
+                   '</span>' +
+                   (bt ? '<span style="display:inline-block;margin-left:10px;padding:1px 8px;border-radius:4px;' +
+                         'background:' + bc + ';color:#fff;font-size:11px;font-weight:600;' +
+                         'vertical-align:1px;white-space:nowrap">' + esc(bt) + '</span>' : '') +
+                   '<span class="um-sw-row" title="牌子颜色" ' +
+                     'style="margin-left:6px;display:none;align-items:center;gap:3px;vertical-align:middle">' +
+                     ['', 'gray', 'blue', 'green', 'orange', 'red', 'cyan', 'purple', 'gold'].map(function(cc){
+                       var bg = ({'':'#ffffff',gray:'#bfbfbf',blue:'#0e90d2',green:'#52c41a',
+                                  orange:'#f39c11',red:'#fe4c61',cyan:'#22c3e6',
+                                  purple:'#9d3dcf',gold:'#e0a800'})[cc] || '#ffffff';
+                       var curB = '';
+                       try{
+                         var bcol = JSON.parse(localStorage.getItem('rjoi_badge_colors') || '{}') || {};
+                         Object.keys(bcol).forEach(function(k){
+                           if(k.toLowerCase() === name.toLowerCase()) curB = String(bcol[k] || '');
+                         });
+                       }catch(e){}
+                       var onB = (curB === cc);
+                       return '<span onclick="window.__umSetBadgeCol(this)" ' +
+                              'data-user="' + esc(name) + '" data-color="' + cc + '" ' +
+                              'title="牌子 ' + ({'':'默认',gray:'灰',blue:'蓝',green:'绿',
+                                            orange:'橙',red:'红',cyan:'青',
+                                            purple:'紫',gold:'金'})[cc] + '" ' +
+                              'style="width:13px;height:13px;border-radius:3px;flex:none;cursor:pointer;' +
+                              'background:' + bg + ';' +
+                              (onB ? 'box-shadow:0 0 0 2px #993ED2;' : 'border:1px solid #e0e5ec;') +
+                              'transition:.12s"></span>';
+                     }).join('') +
+                   '</span>' +
+                 '</td>' +
+                 '<td>' + (adm
+                    ? '<span style="color:#993ED2;font-weight:600">\u7ba1\u7406\u5458</span>'
+                    : '<span style="color:#98a2b3">\u666e\u901a\u7528\u6237</span>') + '</td>' +
+                 '<td><input type="number" class="um-rating-input" data-user="' + esc(name) + '" value="' + rt + '" min="0" max="9999" style="width:70px;height:26px;text-align:center;border:1px solid #e8eef6;border-radius:4px;background:#fafbfd;font-family:ui-monospace,monospace;font-size:12.5px" onchange="window.__umRating(this)"></td>' +
+                 '<td><input type="text" class="um-tag-input" data-user="' + esc(name) + '" value="' + esc(bt) + '" placeholder="' + (adm?'\u7ba1\u7406\u5458':'\u65e0') + '" style="width:110px;height:26px;padding:0 8px;border:1px solid #e8eef6;border-radius:4px;background:#fafbfd;font-size:12px" onchange="window.__umTag(this)"></td>' +
+                 '<td>' + (self
+                    ? '<span style="color:#c8d0dc;font-size:12px">\u4e0d\u53ef\u64cd\u4f5c</span>'
+                    : (adm
+                        ? '<a class="um-btn um-revoke" style="cursor:pointer" onclick="window.__umRevoke2(\'' + esc(name) + '\')">\u53d6\u6d88\u7ba1\u7406\u5458</a>'
+                        : '<a class="um-btn um-grant" style="cursor:pointer" onclick="window.__umGrant2(\'' + esc(name) + '\')">\u8bbe\u4e3a\u7ba1\u7406\u5458</a>')) + '</td>' +
+                 '<td>' + (self
+                    ? '<span style="color:#c8d0dc;font-size:12px">\u5f53\u524d</span>'
+                    : '<a class="um-btn um-grant" style="cursor:pointer" onclick="window.__umLoginAs(\'' + esc(name) + '\',\'' + esc(u) + '\')">\u767b\u5f55</a>') + '</td>' +
+                 '</tr>';
+        });
+
+        h += '</tbody></table>';
+        box.innerHTML = h;
+        console.log('[umRender] 渲染', accs.length, '个用户');
+    }
+
+    window.__umRender = renderUM;
+
+    // ---- 操作 ----
+    window.__umToggleSw = function(el){
+        var td = el.parentNode;
+        var rows = td.querySelectorAll('.um-sw-row');
+        var open = el.getAttribute('data-open') === '1';
+
+        Array.prototype.forEach.call(rows, function(r){
+            r.style.display = open ? 'none' : 'inline-flex';
+        });
+        el.setAttribute('data-open', open ? '0' : '1');
+        el.textContent = open ? '\u25BC' : '\u25B2';
+        el.style.background = open ? '#f0f4f9' : '#e8f7fe';
+        el.style.color = open ? '#8a94a6' : '#0b86ab';
+    };
+
+    window.__umSetNameCol = function(el){
+        var name  = el.getAttribute('data-user');
+        var color = el.getAttribute('data-color');
+        var cols  = rd('rjoi_tag_colors', {});
+        Object.keys(cols).forEach(function(k){
+            if(k.toLowerCase() === name.toLowerCase()) delete cols[k];
+        });
+        if(color) cols[name] = color;
+        localStorage.setItem('rjoi_tag_colors', JSON.stringify(cols));
+
+        // 改用户名颜色时，清掉单独设的牌子颜色，让牌子跟随
+        var bcols0 = rd('rjoi_badge_colors', {});
+        Object.keys(bcols0).forEach(function(k){
+            if(k.toLowerCase() === name.toLowerCase()) delete bcols0[k];
+        });
+        localStorage.setItem('rjoi_badge_colors', JSON.stringify(bcols0));
+        console.log('[um] nameColor', name, '->', color || 'default');
+        var box = document.getElementById('umBody');
+        if(box) box.__sig = '';
+        renderUM();
+        try{ if(window.__liveRefresh) window.__liveRefresh(); }catch(e){}
+    };
+
+    window.__umSetBadgeCol = function(el){
+        var name  = el.getAttribute('data-user');
+        var color = el.getAttribute('data-color');
+        var cols  = rd('rjoi_badge_colors', {});
+        Object.keys(cols).forEach(function(k){
+            if(k.toLowerCase() === name.toLowerCase()) delete cols[k];
+        });
+        if(color) cols[name] = color;
+        localStorage.setItem('rjoi_badge_colors', JSON.stringify(cols));
+        console.log('[um] badgeColor', name, '->', color || 'default');
+        var box = document.getElementById('umBody');
+        if(box) box.__sig = '';
+        renderUM();
+        try{ if(window.__liveRefresh) window.__liveRefresh(); }catch(e){}
+    };
+
+    window.__umNameColor = function(sel, name){
+        var color = String(sel.value || '');
+        var cols = rd('rjoi_tag_colors', {});
+        Object.keys(cols).forEach(function(k){
+            if(k.toLowerCase() === name.toLowerCase()) delete cols[k];
+        });
+        if(color) cols[name] = color;
+        localStorage.setItem('rjoi_tag_colors', JSON.stringify(cols));
+        console.log('[um] nameColor', name, '->', color || 'default');
+        var box = document.getElementById('umBody');
+        if(box) box.__sig = '';
+        renderUM();
+    };
+
+    window.__umRating = function(el){
+        var name = el.getAttribute('data-user');
+        var v = String(el.value || '').trim();
+        var r = rd('rjoi_user_rating', {});
+        delete r[name];
+        if(v !== '' && !isNaN(parseInt(v, 10))) r[name] = parseInt(v, 10);
+        localStorage.setItem('rjoi_user_rating', JSON.stringify(r));
+        console.log('[um] rating', name, '->', r[name] || 0);
+
+        var box = document.getElementById('umBody');
+        if(box) box.__sig = '';
+        renderUM();
+        try{ if(window.__liveRefresh) window.__liveRefresh(); }catch(e){}
+    };
+
+    window.__umTag = function(el){
+        var name = el.getAttribute('data-user');
+        var v = String(el.value || '').trim();
+        var t = rd('rjoi_tags', {});
+        delete t[name];
+        t[name] = v;   // 允许空字符串（牌子留空）
+        localStorage.setItem('rjoi_tags', JSON.stringify(t));
+        console.log('[um] tag', name, '->', v || '(empty)');
+
+        // 强制重渲染
+        var box = document.getElementById('umBody');
+        if(box) box.__sig = '';
+        renderUM();
+        try{ if(window.__liveRefresh) window.__liveRefresh(); }catch(e){}
+    };
+
+    window.__umGrant2 = function(name){
+        var g = readArr('rjoi_admins');
+        if(g.map(function(x){ return String(x).toLowerCase(); }).indexOf(name.toLowerCase()) < 0){
+            g.push(name);
+        }
+        localStorage.setItem('rjoi_admins', JSON.stringify(g));
+
+        // 设默认牌子「管理员」
+        var tags = rd('rjoi_tags', {});
+        Object.keys(tags).forEach(function(k){
+            if(k.toLowerCase() === name.toLowerCase()) delete tags[k];
+        });
+        tags[name] = '管理员';
+        localStorage.setItem('rjoi_tags', JSON.stringify(tags));
+
+        var box = document.getElementById('umBody');
+        if(box) box.__sig = '';
+        renderUM();
+
+        try{
+            var nt = rd('rjoi_notices', {});
+            if(!nt || typeof nt !== 'object') nt = {};
+            var lc = name.toLowerCase();
+            if(!nt[lc]) nt[lc] = [];
+            nt[lc].unshift({
+                kind: 'grant',
+                html: '你已被授予【管理员】权限',
+                time: new Date().toISOString().slice(0,16).replace('T',' ')
+            });
+            localStorage.setItem('rjoi_notices', JSON.stringify(nt));
+        }catch(e){}
+
+        console.log('[um] grant', name, '| 已设牌子');
+    };
+
+    window.__umRevoke2 = function(name){
+        var g = readArr('rjoi_admins').filter(function(x){
+            return String(x).toLowerCase() !== name.toLowerCase();
+        });
+        localStorage.setItem('rjoi_admins', JSON.stringify(g));
+
+        // 同步清掉牌子里的「管理员」
+        var tags = rd('rjoi_tags', {});
+        Object.keys(tags).forEach(function(k){
+            if(k.toLowerCase() === name.toLowerCase()){
+                if(String(tags[k]) === '管理员') delete tags[k];
+            }
+        });
+        localStorage.setItem('rjoi_tags', JSON.stringify(tags));
+
+        // 同步清掉牌子颜色（回到默认）
+        var bc = rd('rjoi_badge_colors', {});
+        Object.keys(bc).forEach(function(k){
+            if(k.toLowerCase() === name.toLowerCase()) delete bc[k];
+        });
+        localStorage.setItem('rjoi_badge_colors', JSON.stringify(bc));
+
+        var box = document.getElementById('umBody');
+        if(box) box.__sig = '';
+        renderUM();
+
+        // 发通知
+        try{
+            var nt = rd('rjoi_notices', {});
+            if(!nt || typeof nt !== 'object') nt = {};
+            var lc = name.toLowerCase();
+            if(!nt[lc]) nt[lc] = [];
+            nt[lc].unshift({
+                kind: 'revoke',
+                html: '你的【管理员】权限已被取消',
+                time: new Date().toISOString().slice(0,16).replace('T',' ')
+            });
+            localStorage.setItem('rjoi_notices', JSON.stringify(nt));
+        }catch(e){}
+
+        console.log('[um] revoke', name, '| 已清牌子');
+    };
+
+    window.__umLoginAs = function(name, uid){
+        try{
+            localStorage.setItem('rjoi_user', name);
+            localStorage.setItem('rjoi_uid', String(uid));
+            sessionStorage.setItem('rjoiQuickFrom', '1');
+            sessionStorage.removeItem('rjoiLastQuery');
+        }catch(e){}
+        console.log('[um] login as', name, uid);
+        location.reload();
+    };
+
+    // ---- 触发 ----
+    renderUM();
+    [100, 400, 900, 1800, 3000].forEach(function(ms){ setTimeout(renderUM, ms); });
+    setInterval(function(){
+        var page = document.getElementById('page-usermgr');
+        if(page && page.classList.contains('active')) renderUM();
+    }, 1500);
+
+    console.log('[umRender] ready');
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+// ==================== 题解系统全面修复 ====================
+(function(){
+    function rd(k, d){
+        try{ var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; }
+        catch(e){ return d; }
+    }
+    function wr(k, v){
+        try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){}
+    }
+
+    // ---- 1. 修复 renderSolutionPage 的去重 ----
+    // 原版用 pdRecKey 去重，如果 title/user/body 都相同会误合并
+    // 改成：按数组索引，绝不去重
+    var _render = window.renderSolutionPage;
+    if(typeof _render === 'function'){
+        window.renderSolutionPage = function(pid){
+            // 先修复数据（articleNo 去重）
+            try{
+                var ap = rd('rjoi_approved_solutions', {});
+                var lst = ap[pid] || [];
+                if(lst.length > 1){
+                    var seenNo = {}, dup = false;
+                    lst.forEach(function(x){
+                        var n = parseInt(x.articleNo, 10) || 0;
+                        if(seenNo[n]) dup = true;
+                        seenNo[n] = 1;
+                    });
+                    if(dup){
+                        lst.sort(function(a, b){
+                            return String(a.time||'').localeCompare(String(b.time||''));
+                        });
+                        lst.forEach(function(x, ix){ x.articleNo = ix + 1; });
+                        ap[pid] = lst;
+                        wr('rjoi_approved_solutions', ap);
+                        console.log('[fix] articleNo \u91cd\u6392', lst.length, '\u6761');
+                    }
+                }
+            }catch(e){}
+
+            return _render.apply(this, arguments);
+        };
+    }
+
+    // ---- 2. 覆盖 collectSolutions \u7c7b\u51fd\u6570\uff0c\u4fdd\u8bc1\u4e0d\u4e22\u6570\u636e ----
+    window.__diagArticles = function(){
+        var ap = rd('rjoi_approved_solutions', {});
+        var out = [];
+        Object.keys(ap).forEach(function(pid){
+            (ap[pid] || []).forEach(function(x, i){
+                out.push({
+                    pid: pid,
+                    idx: i,
+                    title: x.title,
+                    user: x.user,
+                    time: x.time,
+                    articleNo: x.articleNo,
+                    pin: x.pin,
+                    likes: x.likes,
+                    likedBy: (x.likedBy || []).length,
+                    bodyLen: String(x.body || '').length
+                });
+            });
+        });
+        console.table(out);
+        return out;
+    };
+
+    // ---- 3. \u7edf\u4e00\u70b9\u8d5e\u6570\u636e\uff1a\u4ece likedBy \u540c\u6b65\u5230 likes ----
+    function syncLikesField(){
+        var ap = rd('rjoi_approved_solutions', {});
+        var changed = false;
+        Object.keys(ap).forEach(function(pid){
+            (ap[pid] || []).forEach(function(x){
+                if(Array.isArray(x.likedBy)){
+                    var n = x.likedBy.length;
+                    if(x.likes !== n){ x.likes = n; changed = true; }
+                }
+            });
+        });
+        if(changed){ wr('rjoi_approved_solutions', ap); }
+    }
+
+    // ---- 4. \u6e32\u67d3\u540e\u8865\u4e0b\u4e09\u89d2 ----
+    function addArrows(){
+        var box = document.getElementById('slBody');
+        if(!box) return;
+
+        var items = box.querySelectorAll('.sl-item');
+        Array.prototype.forEach.call(items, function(item, i){
+            if(item.querySelector('.sl-expand')) return;
+
+            var meta = item.querySelector('.sl-meta');
+            if(!meta) return;
+
+            var a = document.createElement('a');
+            a.className = 'sl-expand';
+            a.href = 'javascript:void(0)';
+            a.title = '\u5c55\u5f00/\u6536\u8d77\u6b63\u6587';
+            a.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;' +
+                'width:22px;height:22px;flex:none;margin-left:auto;border-radius:5px;' +
+                'color:#b0b8c4;text-decoration:none;cursor:pointer';
+            a.innerHTML = '<svg viewBox="0 0 24 24" style="width:15px;height:15px;fill:none;' +
+                'stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round">' +
+                '<path d="M6 9l6 6 6-6"/></svg>';
+
+            a.onclick = (function(idx, el){
+                return function(ev){
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    if(typeof window.slToggleBody === 'function') window.slToggleBody(el, idx);
+                };
+            })(i, a);
+
+            meta.appendChild(a);
+        });
+    }
+
+    // ---- 5. \u542f\u52a8 ----
+    syncLikesField();
+    addArrows();
+    [100, 400, 1000, 2000, 3500].forEach(function(ms){ setTimeout(addArrows, ms); });
+
+    var box = document.getElementById('slBody');
+    if(box && !box.__watched){
+        box.__watched = 1;
+        try{
+            new MutationObserver(function(){ setTimeout(addArrows, 20); })
+                .observe(box, { childList: true });
+        }catch(e){}
+    }
+
+    console.log('[fixAll] \u9898\u89e3\u7cfb\u7edf\u4fee\u590d\u5df2\u542f\u52a8');
+    console.log('[fixAll] \u8fd0\u884c __diagArticles() \u53ef\u67e5\u770b\u6240\u6709\u9898\u89e3\u6570\u636e');
+})();
+</script>
+
+
+<script>
+// ==================== 题解编号：全局唯一递增 + 完整性校验 ====================
+(function(){
+    function rd(k, d){
+        try{ var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; }
+        catch(e){ return d; }
+    }
+    function wr(k, v){
+        try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){}
+    }
+
+    // ---- 全局重排：所有题解按时间排序，编号 1..N ----
+    function renumberGlobal(){
+        var ap = rd('rjoi_approved_solutions', {});
+        if(!ap || typeof ap !== 'object') return 0;
+
+        // 收集所有记录（带 pid 和数组下标）
+        var all = [];
+        Object.keys(ap).forEach(function(pid){
+            if(!Array.isArray(ap[pid])) return;
+            ap[pid].forEach(function(x, i){
+                if(x) all.push({ pid: pid, idx: i, rec: x });
+            });
+        });
+        if(!all.length) return 0;
+
+        // 按时间升序（最早 = 1）
+        all.sort(function(a, b){
+            var ta = String(a.rec.time || '');
+            var tb = String(b.rec.time || '');
+            if(ta !== tb) return ta.localeCompare(tb);
+            return String(a.rec.title || '').localeCompare(String(b.rec.title || ''));
+        });
+
+        var changed = 0;
+        all.forEach(function(item, ix){
+            var want = ix + 1;
+            if(parseInt(item.rec.articleNo, 10) !== want){
+                item.rec.articleNo = want;
+                changed++;
+            }
+        });
+
+        if(changed > 0){
+            wr('rjoi_approved_solutions', ap);
+            console.log('[renumber] 全局重排 ' + changed + ' 条，共 ' + all.length + ' 篇');
+        }else{
+            console.log('[renumber] 编号已正确，共 ' + all.length + ' 篇');
+        }
+        return all.length;
+    }
+
+    window.__renumberGlobal = renumberGlobal;
+    window.__renumberArticles = renumberGlobal;
+
+    // ---- 启动时执行 ----
+    var total = renumberGlobal();
+
+    // ---- 完整性校验 + 诊断 ----
+    window.__checkArticles = function(){
+        var ap = rd('rjoi_approved_solutions', {});
+        var sub = rd('rjoi_submitted_solutions', {});
+        var rows = [];
+
+        Object.keys(ap).forEach(function(pid){
+            (ap[pid] || []).forEach(function(x, i){
+                rows.push({
+                    区: '已通过',
+                    pid: pid,
+                    idx: i,
+                    编号: x.articleNo,
+                    时间: x.time,
+                    作者: x.user,
+                    标题: x.title,
+                    置顶: x.pin,
+                    点赞: Array.isArray(x.likedBy) ? x.likedBy.length : (x.likes || 0),
+                    正文长度: String(x.body || '').length
+                });
+            });
+        });
+
+        Object.keys(sub).forEach(function(pid){
+            (sub[pid] || []).forEach(function(x, i){
+                rows.push({
+                    区: '待审核',
+                    pid: pid,
+                    idx: i,
+                    编号: x.articleNo || '-',
+                    时间: x.time,
+                    作者: x.user,
+                    标题: x.title,
+                    置顶: x.pin,
+                    点赞: Array.isArray(x.likedBy) ? x.likedBy.length : (x.likes || 0),
+                    正文长度: String(x.body || '').length
+                });
+            });
+        });
+
+        console.table(rows);
+        console.log('[check] 已通过 ' + (rd('rjoi_approved_solutions', {}) &&
+            Object.keys(ap).reduce(function(s, k){ return s + (ap[k] || []).length; }, 0)) + ' 篇');
+        console.log('[check] 待审核 ' + Object.keys(sub).reduce(function(s, k){
+            return s + (sub[k] || []).length; }, 0) + ' 篇');
+        return rows;
+    };
+
+    // ---- 修复：articleNo 缺失/重复时自动调用 ----
+    var _render = window.renderSolutionPage;
+    if(typeof _render === 'function'){
+        window.renderSolutionPage = function(pid){
+            try{ renumberGlobal(); }catch(e){}
+            return _render.apply(this, arguments);
+        };
+    }
+
+    // ---- 页面加载后再次确认 ----
+    [500, 2000, 5000].forEach(function(ms){
+        setTimeout(function(){ try{ renumberGlobal(); }catch(e){} }, ms);
+    });
+
+    console.log('[articleNo] 全局递增编号已就绪，共 ' + total + ' 篇');
+    console.log('[articleNo] 执行 __checkArticles() 查看全部题解');
+})();
+</script>
+
+<script>
+// ===== 版本标记 =====
+console.log('%c RJOI BUILD 2026-11-30-22:30 ', 'background:#22c3e6;color:#fff;font-weight:bold;padding:4px 8px;border-radius:4px');
+console.log('[build] index.html 大小:', 992000);
+</script>
+
+<script>
+// ==================== 全站实时刷新引擎 ====================
+(function(){
+    // ---------- 参与签名计算的存储键 ----------
+    var KEYS = [
+        'rjoi_user','rjoi_uid','rjoi_email','rjoi_accounts','rjoi_admins','rjoi_tags',
+        'rjoi_tag_colors','rjoi_badge_colors','rjoi_user_rating','rjoi_admin_reason',
+        'rjoi_problems','rjoi_submissions','rjoi_submitted_solutions','rjoi_approved_solutions',
+        'rjoi_handled_solutions','rjoi_pending_solutions','rjoi_notices','rjoi_contest_cfg',
+        'rjoi_contest_problems','rjoi_contest_covers','rjoi_avatar_ai_god'
+    ];
+
+    function sig(){
+        var out = '';
+        for(var i = 0; i < KEYS.length; i++){
+            var v = '';
+            try{ v = localStorage.getItem(KEYS[i]) || ''; }catch(e){}
+            // 长度 + 首尾片段，够灵敏又够快
+            out += v.length + ':' + v.slice(0, 24) + v.slice(-24) + '|';
+        }
+        // 报名键（数量 + 键名）
+        try{
+            var sk = [];
+            for(var j = 0; j < localStorage.length; j++){
+                var k = localStorage.key(j) || '';
+                if(k.indexOf('rjoi_signup_') === 0) sk.push(k);
+            }
+            sk.sort();
+            out += 'S:' + sk.join(',');
+        }catch(e){}
+        return out;
+    }
+
+    function curPage(){
+        var p = document.querySelector('.page.active');
+        return p ? p.id : '';
+    }
+
+    function curArticleNo(){
+        var m = String(location.search || '').match(/[?&]article=([^&#]*)/);
+        if(!m) m = String(location.hash || '').match(/article=([^&#]*)/);
+        if(m) return decodeURIComponent(m[1]);
+        return window.__curArticleNo || '';
+    }
+
+    // ---------- 顶栏 / 全局角标 ----------
+    function refreshChrome(){
+        var fns = ['syncTopbar','ntSyncDot','syncPermClass','refreshPendingBadge',
+                   'refreshLoginState','hpSync','refreshRatingDisplay',
+                   'decorateProblemRowsPending','applyProblemHidden','refreshContestProbsLock',
+                   'refreshContestStates','hpRefreshDetailBtn'];
+        for(var i = 0; i < fns.length; i++){
+            var f = window[fns[i]];
+            if(typeof f === 'function'){
+                try{ f(); }catch(e){}
+            }
+        }
+    }
+
+    // ---------- 当前页 ----------
+    function refreshPage(){
+        var id = curPage();
+        if(!id) return;
+
+        try{
+            if(id === 'page-solution'){
+                var pid = (window.__slCache && window.__slCache.pid) || window.currentPid || '';
+                if(pid && typeof window.renderSolutionPage === 'function') window.renderSolutionPage(pid);
+                return;
+            }
+            if(id === 'page-article'){
+                var no = curArticleNo();
+                if(no && typeof window.renderArticlePage === 'function') window.renderArticlePage(no);
+                return;
+            }
+            if(id === 'page-pending'){
+                if(typeof window.renderPendingPage === 'function') window.renderPendingPage();
+                if(typeof window.__xPaint === 'function') window.__xPaint();
+                return;
+            }
+            if(id === 'page-usermgr'){
+                if(typeof window.__umRender === 'function') window.__umRender();
+                return;
+            }
+            if(id === 'page-notice'){
+                if(typeof window.renderNoticePage === 'function') window.renderNoticePage();
+                return;
+            }
+            if(id === 'page-submits'){
+                if(typeof window.renderSubmitPage === 'function') window.renderSubmitPage();
+                return;
+            }
+            if(id === 'page-problems'){
+                if(typeof window.applyProblemHidden === 'function') window.applyProblemHidden();
+                if(typeof window.decorateProblemRowsPending === 'function') window.decorateProblemRowsPending();
+                return;
+            }
+            if(id === 'page-home'){
+                if(typeof window.syncHeroCovers === 'function') window.syncHeroCovers();
+                return;
+            }
+            if(id.indexOf('page-contest') === 0){
+                if(typeof window.refreshContestStates === 'function') window.refreshContestStates();
+                if(typeof window.refreshContestProbsLock === 'function') window.refreshContestProbsLock();
+                return;
+            }
+        }catch(e){ console.warn('[live] page refresh', id, e); }
+    }
+
+    // ---------- 统一入口 ----------
+    var last = '';
+    var busy = false;
+
+    function run(force){
+        if(busy) return;
+        var now = '';
+        try{ now = sig(); }catch(e){ return; }
+        if(!force && now === last) return;
+        last = now;
+        busy = true;
+        try{
+            refreshChrome();
+            refreshPage();
+        }catch(e){
+            console.warn('[live]', e);
+        }finally{
+            busy = false;
+        }
+    }
+
+    window.__liveRefresh = function(){ run(true); };
+
+    // ---------- 触发 ----------
+    // 1) 定时（2s 一轮，只有变化才动 DOM）
+    setInterval(function(){ run(false); }, 2000);
+
+    // 2) 回到标签页 / 窗口获得焦点
+    window.addEventListener('focus', function(){ run(true); });
+    document.addEventListener('visibilitychange', function(){
+        if(document.visibilityState === 'visible') run(true);
+    });
+
+    // 3) 多标签页 storage 事件
+    window.addEventListener('storage', function(){ run(true); });
+
+    // 4) 切页之后
+    if(typeof window.rjShowPage === 'function' && !window.__rjShowPageLive){
+        window.__rjShowPageLive = 1;
+        var _show = window.rjShowPage;
+        window.rjShowPage = function(){
+            var r = _show.apply(this, arguments);
+            setTimeout(function(){ run(true); }, 30);
+            setTimeout(function(){ run(true); }, 300);
+            return r;
+        };
+    }
+
+    // 5) 任何点击后 200ms 兜底（覆盖所有按钮操作）
+    document.addEventListener('click', function(){
+        setTimeout(function(){ run(false); }, 200);
+        setTimeout(function(){ run(false); }, 700);
+    }, true);
+
+    // 6) 输入框变更（牌子 / 等级分 / 颜色）
+    document.addEventListener('change', function(){
+        setTimeout(function(){ run(false); }, 60);
+    }, true);
+
+    // 启动
+    run(true);
+    [100, 400, 900, 1800, 3000].forEach(function(ms){
+        setTimeout(function(){ run(true); }, ms);
+    });
+
+    console.log('[live] \u5168\u7ad9\u5b9e\u65f6\u5237\u65b0\u5f15\u64ce\u5df2\u542f\u52a8');
+})();
+</script>
+
+
+<script>
+// ===== 一次性迁移：清掉老版「通过」误写的 top:2 假置顶 =====
+(function(){
+    var FLAG = 'rjoi_mig_top_cleared_v1';
+    try{ if(localStorage.getItem(FLAG) === '1') return; }catch(e){ return; }
+
+    var keys = ['rjoi_approved_solutions', 'rjoi_submitted_solutions', 'rjoi_pending_solutions'];
+    var total = 0;
+
+    keys.forEach(function(k){
+        var o = null;
+        try{ o = JSON.parse(localStorage.getItem(k) || '{}') || {}; }catch(e){ return; }
+        var changed = 0;
+        Object.keys(o).forEach(function(pid){
+            (o[pid] || []).forEach(function(x){
+                if(!x) return;
+                var hasPin = (parseInt(x.pin, 10) || 0) > 0;
+                if(!hasPin && Object.prototype.hasOwnProperty.call(x, 'top')){
+                    delete x.top;
+                    changed++;
+                }
+            });
+        });
+        if(changed){
+            try{ localStorage.setItem(k, JSON.stringify(o)); }catch(e){}
+            total += changed;
+        }
+    });
+
+    try{ localStorage.setItem(FLAG, '1'); }catch(e){}
+    console.log('[mig] 清理假置顶 ' + total + ' 条');
 })();
 </script>
 
